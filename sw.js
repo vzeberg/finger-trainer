@@ -1,6 +1,6 @@
 /* Finger Independence — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v1";
+const CACHE = "finger-trainer-v2";
 const ASSETS = [
   "./",
   "./index.html",
