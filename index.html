@@ -2,17 +2,22 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Finger Trainer">
 <meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Finger Independence</title>
 <style>
   :root{
     --bg:#0e1116; --panel:#171c24; --panel2:#1f2630;
     --line:#2a323d; --text:#e7edf5; --muted:#8b97a7;
     --accent:#ffb33a; --accent2:#3ad6ff; --on:#2bd47d;
+    --dig:clamp(46px,17vw,62px); --diggap:clamp(8px,3.2vw,14px);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%;}
@@ -24,6 +29,7 @@
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     overflow:hidden; user-select:none; -webkit-user-select:none;
   }
+  button{touch-action:manipulation; font-family:inherit;}
   header{
     text-align:center; padding:14px 16px 6px;
   }
@@ -34,7 +40,9 @@
   .hidden{display:none !important;}
 
   .section-title{font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase;
-    letter-spacing:.6px; margin:28px 4px 8px;}
+    letter-spacing:.6px; margin:28px 4px 8px; display:flex; justify-content:space-between; align-items:baseline;}
+  .section-title.first{margin-top:10px;}
+  .section-title b{color:var(--accent2); font-weight:800;}
 
   /* pattern grid */
   .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
@@ -54,7 +62,7 @@
   .colhead button small{display:block; font-size:9px; font-weight:700; letter-spacing:.3px; opacity:.8;}
   .colhead button.sel{background:rgba(58,214,255,.16); border-color:var(--accent2); color:var(--accent2);}
 
-  .row-actions{display:flex; gap:8px; margin-top:10px;}
+  .row-actions{display:flex; gap:8px; margin-top:8px;}
   .row-actions button{
     flex:1; background:var(--panel2); border:1px solid var(--line); color:var(--muted);
     border-radius:10px; padding:9px; font-size:12.5px; font-weight:700; cursor:pointer;
@@ -64,6 +72,8 @@
   /* controls */
   .ctrl{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:8px;}
   .ctrl .label{display:flex; justify-content:center; align-items:center; margin-bottom:8px;}
+  .minilabel{font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;
+    letter-spacing:.5px; margin-bottom:8px; text-align:center;}
   .bpmval{font-size:13px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums;}
   .bpmval small{font-size:13px; color:var(--accent); font-weight:700; margin-left:3px;}
   input[type=range]{width:100%; -webkit-appearance:none; height:6px; border-radius:3px;
@@ -73,7 +83,9 @@
   .stepper{display:flex; align-items:center; gap:10px; margin-top:8px;}
   .stepper button{width:46px; height:46px; border-radius:12px; border:1px solid var(--line);
     background:var(--panel2); color:var(--text); font-size:22px; font-weight:700; cursor:pointer;}
-  .stepper .tap{flex:1; height:46px; font-size:13px; font-weight:700; color:var(--accent2);}
+  .stepper .tap{flex:1; height:46px; font-size:13px; font-weight:700; color:var(--accent2);
+    transition:background .12s, border-color .12s;}
+  .stepper .tap.hit{background:rgba(58,214,255,.22); border-color:var(--accent2);}
 
   .reps{display:flex; gap:8px;}
   .reps button{flex:1; padding:11px 0; border-radius:10px; border:1px solid var(--line);
@@ -88,11 +100,11 @@
   .bigbtn:disabled{opacity:.4;}
 
   /* PLAY screen */
-  #play{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; height:100%;}
-  .digits{display:flex; gap:14px; margin:18px 0 22px;}
+  #play{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .digits{display:flex; gap:var(--diggap); margin:18px 0 22px;}
   .dig{
-    width:62px; height:62px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    font-size:30px; font-weight:800; background:var(--panel); border:2px solid var(--line);
+    width:var(--dig); height:var(--dig); border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--dig)*.48); font-weight:800; background:var(--panel); border:2px solid var(--line);
     color:var(--muted); transition:transform .05s, background .05s, color .05s, border-color .05s;
   }
   .dig.active{background:var(--accent); color:#0e1116; border-color:var(--accent);
@@ -102,8 +114,19 @@
   .beats i{width:9px; height:9px; border-radius:50%; background:var(--line);}
   .beats i.on{background:var(--accent);}
   .playbpm{font-size:15px; color:var(--muted); font-weight:700; margin:10px 0 0;}
+  .progress{font-size:12px; color:var(--muted); font-weight:700; margin-top:6px;
+    font-variant-numeric:tabular-nums;}
   .queue{font-size:12px; color:var(--muted); margin-top:4px;}
+  .nextbtn{margin-top:18px; padding:11px 22px; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--accent2); font-size:14px; font-weight:700; cursor:pointer;}
+  .nextbtn.armed{background:rgba(58,214,255,.2); border-color:var(--accent2);}
   .flash{position:fixed; inset:0; background:var(--accent); opacity:0; pointer-events:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    .dig{transition:background .05s, color .05s, border-color .05s;}
+    .dig.active{transform:none;}
+    .flash{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -115,12 +138,25 @@
 
 <!-- ===== SETUP ===== -->
 <div class="screen" id="setup">
-  <div style="height:6px"></div>
+  <div class="section-title first">Аппликатуры <b id="selCount">1 / 24</b></div>
   <div class="grid colhead" id="colhead"></div>
   <div class="grid" id="grid"></div>
   <div class="row-actions">
-    <button id="pauseToggle">Пауза между: выкл</button>
-    <button id="selNone">Сбросить</button>
+    <button type="button" id="selAll">Выбрать все</button>
+    <button type="button" id="selNone">Сбросить</button>
+  </div>
+  <div class="row-actions">
+    <button type="button" id="pauseToggle" aria-pressed="false">Пауза между: выкл</button>
+    <button type="button" id="shuffleToggle" aria-pressed="false">Перемешивать: выкл</button>
+  </div>
+
+  <div class="ctrl hidden" id="pauseLenRow">
+    <div class="minilabel">Длина паузы, долей</div>
+    <div class="reps" id="pauseLen">
+      <button type="button" data-p="2">2</button>
+      <button type="button" data-p="4">4</button>
+      <button type="button" data-p="8">8</button>
+    </div>
   </div>
 
   <div style="height:14px"></div>
@@ -128,22 +164,22 @@
     <div class="label">
       <span class="bpmval"><span id="bpmNum">80</span><small>BPM</small></span>
     </div>
-    <input type="range" id="bpm" min="30" max="240" value="80">
+    <input type="range" id="bpm" min="30" max="240" value="80" aria-label="Темп, BPM">
     <div class="stepper">
-      <button id="bpmMinus">–</button>
-      <button class="tap" id="tap">Темп</button>
-      <button id="bpmPlus">+</button>
+      <button type="button" id="bpmMinus" aria-label="Медленнее">–</button>
+      <button type="button" class="tap" id="tap">Темп</button>
+      <button type="button" id="bpmPlus" aria-label="Быстрее">+</button>
     </div>
   </div>
 
   <div class="section-title">Повторов каждой аппликатуры</div>
   <div class="ctrl">
     <div class="reps" id="reps">
-      <button data-r="1">1</button>
-      <button data-r="2">2</button>
-      <button data-r="6" class="sel">6</button>
-      <button data-r="8">8</button>
-      <button data-r="0">∞</button>
+      <button type="button" data-r="1">1</button>
+      <button type="button" data-r="2">2</button>
+      <button type="button" data-r="6">6</button>
+      <button type="button" data-r="8">8</button>
+      <button type="button" data-r="0">∞</button>
     </div>
   </div>
   <div style="height:8px"></div>
@@ -154,11 +190,13 @@
   <div class="beats" id="beats"></div>
   <div class="digits" id="digits"></div>
   <div class="playbpm"><span id="playBpm">80</span> BPM</div>
+  <div class="progress" id="progress"></div>
   <div class="queue" id="queue"></div>
+  <button type="button" class="nextbtn hidden" id="nextPat">Далее ▸</button>
 </div>
 
 <div class="footer">
-  <button class="bigbtn" id="start">▶ Старт</button>
+  <button type="button" class="bigbtn" id="start">▶ Старт</button>
 </div>
 
 <div class="flash" id="flash"></div>
@@ -178,29 +216,53 @@ const PATTERNS = [
 
 const $ = id => document.getElementById(id);
 const fmt = p => p.join("-");
+const clampBpm = v => Math.max(30, Math.min(240, Math.round(v)));
 
-/* ---- state ---- */
-let selected = new Set([0]);          // pattern indices chosen
-let bpm = 80;
-let repeats = 6;                       // 0 = infinite
-let playing = false;
+/* ================= SETTINGS (persisted) ================= */
+const STORE_KEY = "finger-trainer:v1";
+const REPS_ALLOWED = [0,1,2,6,8];
+const PAUSE_ALLOWED = [2,4,8];
+const cfg = { selected:[0], bpm:80, repeats:6, pauseEnabled:false, pauseBeats:4, shuffle:false };
+
+function loadCfg(){
+  let s;
+  try{ s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }catch(e){ return; }
+  if(!s || typeof s !== "object") return;
+  if(Array.isArray(s.selected))
+    cfg.selected = s.selected.filter(i => Number.isInteger(i) && i >= 0 && i < PATTERNS.length);
+  if(Number.isFinite(s.bpm)) cfg.bpm = clampBpm(s.bpm);
+  if(REPS_ALLOWED.includes(s.repeats)) cfg.repeats = s.repeats;
+  if(PAUSE_ALLOWED.includes(s.pauseBeats)) cfg.pauseBeats = s.pauseBeats;
+  if(typeof s.pauseEnabled === "boolean") cfg.pauseEnabled = s.pauseEnabled;
+  if(typeof s.shuffle === "boolean") cfg.shuffle = s.shuffle;
+}
+function saveCfg(){
+  cfg.selected = [...selected].sort((a,b)=>a-b);
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); }catch(e){}   // private mode / quota
+}
+loadCfg();
+
+let selected = new Set(cfg.selected);
 
 /* ---- build pattern grid ---- */
 const grid = $("grid");
 PATTERNS.forEach((p,i)=>{
   const b=document.createElement("button");
-  b.className="pat"+(selected.has(i)?" sel":"");
-  b.textContent=fmt(p);
+  b.type="button"; b.className="pat"; b.textContent=fmt(p);
   b.onclick=()=>{
     if(selected.has(i)) selected.delete(i); else selected.add(i);
-    b.classList.toggle("sel");
-    updateStart();
+    refreshGrid();
   };
   grid.appendChild(b);
 });
 function refreshGrid(){
-  [...grid.children].forEach((b,i)=>b.classList.toggle("sel",selected.has(i)));
+  [...grid.children].forEach((b,i)=>{
+    const on=selected.has(i);
+    b.classList.toggle("sel",on);
+    b.setAttribute("aria-pressed", on?"true":"false");
+  });
   updateStart();
+  saveCfg();
 }
 
 /* ---- column select (each column = indices i where i%4===c) ---- */
@@ -208,6 +270,7 @@ const colhead = $("colhead");
 const colIdx = c => [0,1,2,3,4,5].map(r => c + r*4);   // 6 patterns of column c
 for(let c=0;c<4;c++){
   const b=document.createElement("button");
+  b.type="button";
   b.innerHTML = (c+1)+"<small>СТОЛБЕЦ</small>";
   b.onclick=()=>{
     const idx=colIdx(c);
@@ -218,53 +281,93 @@ for(let c=0;c<4;c++){
   colhead.appendChild(b);
 }
 function updateColHead(){
-  [...colhead.children].forEach((b,c)=>
-    b.classList.toggle("sel", colIdx(c).every(i=>selected.has(i))));
+  [...colhead.children].forEach((b,c)=>{
+    const on=colIdx(c).every(i=>selected.has(i));
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on?"true":"false");
+  });
 }
-let pauseEnabled=false;
-$("pauseToggle").onclick=()=>{
-  pauseEnabled=!pauseEnabled;
-  $("pauseToggle").classList.toggle("on",pauseEnabled);
-  $("pauseToggle").textContent="Пауза между: "+(pauseEnabled?"вкл":"выкл");
-};
+
+$("selAll").onclick=()=>{ PATTERNS.forEach((_,i)=>selected.add(i)); refreshGrid(); };
 $("selNone").onclick=()=>{ selected.clear(); refreshGrid(); };
 
+/* ---- toggles ---- */
+function applyPauseUI(){
+  const b=$("pauseToggle");
+  b.classList.toggle("on",cfg.pauseEnabled);
+  b.setAttribute("aria-pressed", cfg.pauseEnabled?"true":"false");
+  b.textContent="Пауза между: "+(cfg.pauseEnabled?"вкл":"выкл");
+  $("pauseLenRow").classList.toggle("hidden", !cfg.pauseEnabled);
+  $("pauseLen").querySelectorAll("button").forEach(x=>{
+    const on = +x.dataset.p === cfg.pauseBeats;
+    x.classList.toggle("sel", on);
+    x.setAttribute("aria-pressed", on?"true":"false");
+  });
+}
+$("pauseToggle").onclick=()=>{ cfg.pauseEnabled=!cfg.pauseEnabled; applyPauseUI(); saveCfg(); };
+$("pauseLen").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{ cfg.pauseBeats=+b.dataset.p; applyPauseUI(); saveCfg(); };
+});
+
+function applyShuffleUI(){
+  const b=$("shuffleToggle");
+  b.classList.toggle("on",cfg.shuffle);
+  b.setAttribute("aria-pressed", cfg.shuffle?"true":"false");
+  b.textContent="Перемешивать: "+(cfg.shuffle?"вкл":"выкл");
+}
+$("shuffleToggle").onclick=()=>{ cfg.shuffle=!cfg.shuffle; applyShuffleUI(); saveCfg(); };
+
 /* ---- BPM ---- */
-function setBpm(v){
-  bpm=Math.max(30,Math.min(240,Math.round(v)));
-  $("bpm").value=bpm; $("bpmNum").textContent=bpm; $("playBpm").textContent=bpm;
+function setBpm(v,save){
+  cfg.bpm=clampBpm(v);
+  $("bpm").value=cfg.bpm; $("bpmNum").textContent=cfg.bpm; $("playBpm").textContent=cfg.bpm;
+  if(save!==false) saveCfg();
 }
 $("bpm").oninput=e=>setBpm(+e.target.value);
-$("bpmMinus").onclick=()=>setBpm(bpm-1);
-$("bpmPlus").onclick=()=>setBpm(bpm+1);
+$("bpmMinus").onclick=()=>setBpm(cfg.bpm-1);
+$("bpmPlus").onclick=()=>setBpm(cfg.bpm+1);
 
 /* tap tempo */
-let taps=[];
+let taps=[], tapFxId=null;
 $("tap").onclick=()=>{
   const t=performance.now();
   taps=taps.filter(x=>t-x<2500); taps.push(t);
+  const el=$("tap");
+  el.classList.add("hit");
+  clearTimeout(tapFxId); tapFxId=setTimeout(()=>el.classList.remove("hit"),120);
   if(taps.length>=2){
     let sum=0; for(let i=1;i<taps.length;i++) sum+=taps[i]-taps[i-1];
-    setBpm(60000/(sum/(taps.length-1)));
+    const avg=sum/(taps.length-1);
+    if(avg>0) setBpm(60000/avg);
   }
 };
 
 /* ---- repeats ---- */
+function applyRepsUI(){
+  $("reps").querySelectorAll("button").forEach(b=>{
+    const on = +b.dataset.r === cfg.repeats;
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on?"true":"false");
+  });
+}
 $("reps").querySelectorAll("button").forEach(b=>{
-  b.onclick=()=>{
-    $("reps").querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
-    b.classList.add("sel"); repeats=+b.dataset.r;
-  };
+  b.onclick=()=>{ cfg.repeats=+b.dataset.r; applyRepsUI(); saveCfg(); };
 });
 
-function updateStart(){ $("start").disabled = selected.size===0; updateColHead(); }
+function updateStart(){
+  $("start").disabled = selected.size===0 && !play.on;
+  $("selCount").textContent = selected.size+" / "+PATTERNS.length;
+  updateColHead();
+}
 
 /* ================= AUDIO + SCHEDULER ================= */
-let ctx=null;
+let ctx=null, master=null;
 let cacheCtx=null, bufCache=new Map();
+const scheduled=new Set();   // nodes with a pending start, so Stop can silence them at once
 
 /* pitch per finger: 1 → low … 4 → high (C-major triad in guitar register) */
 const FINGER_FREQ={1:130.81, 2:164.81, 3:196.00, 4:261.63};
+const NOTE_DUR=1.4, NOTE_DAMP=0.996;
 
 /* acoustic-guitar model:
    warm (low-passed) pluck excitation + pluck-position comb + progressive string loss */
@@ -298,17 +401,22 @@ function getBuffer(freq,dur,damp){
   const buf=guitarBuffer(freq,dur,damp);
   bufCache.set(key,buf); return buf;
 }
+/* synthesise every string up front — never inside the scheduler, where it would cost a beat */
+function prewarm(){ for(const f in FINGER_FREQ) getBuffer(FINGER_FREQ[f],NOTE_DUR,NOTE_DAMP); }
 
 /* finger note — plucked guitar string, pitch rises with the finger number */
 function fingerClick(time, finger, downbeat){
+  const freq=FINGER_FREQ[finger]||FINGER_FREQ[1];
   const src=ctx.createBufferSource(), g=ctx.createGain();
-  src.buffer=getBuffer(FINGER_FREQ[finger]||130.81, 1.4, 0.996);
+  src.buffer=getBuffer(freq,NOTE_DUR,NOTE_DAMP);
   const lp=ctx.createBiquadFilter();
-  lp.type="lowpass"; lp.frequency.value=Math.min(6500,(FINGER_FREQ[finger]||130.81)*16);
+  lp.type="lowpass"; lp.frequency.value=Math.min(6500,freq*16);
   const b1=ctx.createBiquadFilter(); b1.type="peaking"; b1.frequency.value=100; b1.Q.value=1.2; b1.gain.value=6;
   const b2=ctx.createBiquadFilter(); b2.type="peaking"; b2.frequency.value=215; b2.Q.value=1.4; b2.gain.value=4;
   g.gain.value=downbeat?0.8:0.55;
-  src.connect(lp); lp.connect(b1); b1.connect(b2); b2.connect(g); g.connect(ctx.destination);
+  src.connect(lp); lp.connect(b1); b1.connect(b2); b2.connect(g); g.connect(master);
+  src.onended=()=>{ scheduled.delete(src); g.disconnect(); };
+  scheduled.add(src);
   src.start(time);
 }
 
@@ -316,44 +424,107 @@ function fingerClick(time, finger, downbeat){
 function click(time, accent){
   const o=ctx.createOscillator(), g=ctx.createGain();
   o.frequency.value=accent?1320:880;
-  o.connect(g); g.connect(ctx.destination);
+  o.connect(g); g.connect(master);
   g.gain.setValueAtTime(0.0001,time);
   g.gain.exponentialRampToValueAtTime(accent?0.9:0.6,time+0.001);
   g.gain.exponentialRampToValueAtTime(0.0001,time+0.05);
+  o.onended=()=>{ scheduled.delete(o); g.disconnect(); };
+  scheduled.add(o);
   o.start(time); o.stop(time+0.06);
 }
 
-let order=[];          // selected pattern indices, in chart order
-let posInOrder=0;      // which pattern of `order`
-let beat=0;            // 0..3 within pattern
-let rep=0;             // repeat count of current pattern
-let phase="play";      // "play" | "pause"
-let pauseBeat=0;       // counter during pause
-const PAUSE_BEATS=4;   // clicks of pause before next pattern (to re-position the hand)
-let countIn=0;         // remaining intro count-in clicks before playback
-const COUNT_BEATS=4;   // length of the intro count-down (4 -> 1)
-let nextNoteTime=0;
-let timerId=null;
+/* Stop must be instant: ramp the bus down and cancel every note already queued ahead */
+function silenceAll(){
+  const t=ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value,t);
+  master.gain.linearRampToValueAtTime(0.0001,t+0.03);
+  scheduled.forEach(n=>{ try{ n.stop(t+0.04); }catch(e){} });
+  scheduled.clear();
+}
+
+/* iOS mutes Web Audio with the ring/silent switch; a silent looping media element
+   moves the page into the playback audio session, which ignores that switch */
+let silentEl=null, silentUrl=null;
+function silentWavUrl(){
+  if(silentUrl) return silentUrl;
+  const sr=8000, n=sr/4, bytes=new Uint8Array(44+n), dv=new DataView(bytes.buffer);
+  const tag=(o,s)=>{ for(let i=0;i<s.length;i++) bytes[o+i]=s.charCodeAt(i); };
+  tag(0,"RIFF");  dv.setUint32(4,36+n,true); tag(8,"WAVEfmt "); dv.setUint32(16,16,true);
+  dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true);
+  dv.setUint32(28,sr,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true);
+  tag(36,"data"); dv.setUint32(40,n,true);
+  bytes.fill(128,44);                                   // 8-bit PCM silence is the 128 midpoint
+  silentUrl=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+  return silentUrl;
+}
+function primeSilentChannel(){
+  try{
+    if(!silentEl){
+      silentEl=document.createElement("audio");
+      silentEl.src=silentWavUrl(); silentEl.loop=true;
+      silentEl.setAttribute("playsinline","");
+      silentEl.hidden=true; document.body.appendChild(silentEl);
+    }
+    const p=silentEl.play(); if(p) p.catch(()=>{});
+  }catch(e){}
+}
+
+const COUNT_BEATS=4;                 // length of the intro count-down (4 -> 1)
 const SCHEDULE_AHEAD=0.1, LOOKAHEAD=25;
-let uiQueue=[];
+
+const play={
+  on:false, starting:false,
+  order:[],            // selected pattern indices, in chart order (or shuffled)
+  pos:0,               // which pattern of `order`
+  beat:0,              // 0..3 within pattern
+  rep:0,               // repeat count of current pattern
+  phase:"play",        // "play" | "pause"
+  pauseBeat:0,
+  countIn:0,
+  skip:false,          // user asked for the next pattern
+  nextNoteTime:0, timerId:null, rafId:null,
+  queue:[], lastPatIdx:-1, lastPos:-1,
+};
+
+function shuffleInPlace(arr,avoidFirst){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  if(arr.length>1 && arr[0]===avoidFirst){         // never repeat a pattern across the seam
+    const j=1+Math.floor(Math.random()*(arr.length-1));
+    [arr[0],arr[j]]=[arr[j],arr[0]];
+  }
+  return arr;
+}
+function nextPattern(){
+  play.pos++;
+  if(play.pos>=play.order.length){
+    play.pos=0;
+    if(cfg.shuffle && play.order.length>2) shuffleInPlace(play.order, play.order[play.order.length-1]);
+  }
+}
 
 function advance(){
-  nextNoteTime += 60/bpm;             // quarter-note per beat
-  if(phase==="play"){
-    beat++;
-    if(beat>3){
-      beat=0; rep++;
-      if(repeats!==0 && rep>=repeats){
-        rep=0;
-        if(pauseEnabled && order.length>1){ phase="pause"; pauseBeat=0; }  // pause only between different patterns
-        else { posInOrder=(posInOrder+1)%order.length; }                    // no pause -> switch immediately
+  play.nextNoteTime += 60/cfg.bpm;             // quarter-note per beat
+  if(play.phase==="play"){
+    play.beat++;
+    if(play.beat>3){
+      play.beat=0; play.rep++;
+      // with ∞ repeats the pattern only changes when the user taps "Далее"
+      const done = cfg.repeats!==0 && play.rep>=cfg.repeats;
+      if(done || play.skip){
+        play.rep=0; play.skip=false;
+        nextPattern();                                                    // move first…
+        if(cfg.pauseEnabled && play.order.length>1){                      // …then hold, showing what is next
+          play.phase="pause"; play.pauseBeat=0;
+        }
       }
     }
   }else{ // pause
-    pauseBeat++;
-    if(pauseBeat>=PAUSE_BEATS){
-      phase="play"; posInOrder=(posInOrder+1)%order.length;
-    }
+    play.pauseBeat++;
+    if(play.pauseBeat>=cfg.pauseBeats) play.phase="play";
   }
 }
 
@@ -361,42 +532,46 @@ function scheduler(){
   if(ctx.state==="running"){
     // after iOS throttles timers in background, time can fall behind — catch up instead of
     // dumping a burst of past-due clicks (or going silent)
-    if(nextNoteTime < ctx.currentTime){ nextNoteTime = ctx.currentTime + 0.05; }
-    while(nextNoteTime < ctx.currentTime + SCHEDULE_AHEAD){
-      if(countIn>0){                                  // intro count-down 4..1 before playback
-        click(nextNoteTime, countIn===1);
-        uiQueue.push({time:nextNoteTime, kind:"count", n:countIn, patIdx:order[0]});
-        countIn--; nextNoteTime += 60/bpm;
+    if(play.nextNoteTime < ctx.currentTime){ play.nextNoteTime = ctx.currentTime + 0.05; }
+    while(play.nextNoteTime < ctx.currentTime + SCHEDULE_AHEAD){
+      if(play.countIn>0){                             // intro count-down 4..1 before playback
+        click(play.nextNoteTime, play.countIn===1);
+        play.queue.push({time:play.nextNoteTime, kind:"count", n:play.countIn, patIdx:play.order[0],
+                         pos:0, total:play.order.length});
+        play.countIn--; play.nextNoteTime += 60/cfg.bpm;
         continue;
       }
-      if(phase==="play"){
-        const patIdx=order[posInOrder];
-        fingerClick(nextNoteTime, PATTERNS[patIdx][beat], beat===0);
-        uiQueue.push({time:nextNoteTime, kind:"play", patIdx, beat, finger:PATTERNS[patIdx][beat]});
+      const patIdx=play.order[play.pos];
+      if(play.phase==="play"){
+        fingerClick(play.nextNoteTime, PATTERNS[patIdx][play.beat], play.beat===0);
+        play.queue.push({time:play.nextNoteTime, kind:"play", patIdx, beat:play.beat,
+                         pos:play.pos, rep:play.rep, total:play.order.length});
       }else{
-        const nextPat=order[(posInOrder+1)%order.length];
-        click(nextNoteTime, (PAUSE_BEATS-pauseBeat)===1);   // accent the final "1" before resuming
-        uiQueue.push({time:nextNoteTime, kind:"pause", patIdx:nextPat, pauseBeat, pauseTotal:PAUSE_BEATS});
+        // `pos` already points at the upcoming pattern, so the preview cannot go stale
+        click(play.nextNoteTime, (cfg.pauseBeats-play.pauseBeat)===1);   // accent the final "1" before resuming
+        play.queue.push({time:play.nextNoteTime, kind:"pause", patIdx, pauseBeat:play.pauseBeat,
+                         pauseTotal:cfg.pauseBeats, pos:play.pos, total:play.order.length});
       }
       advance();
     }
-  }else if(playing){
+  }else if(play.on){
     ctx.resume().catch(()=>{});   // best-effort revive after an iOS interruption
   }
-  timerId=setTimeout(scheduler,LOOKAHEAD);
+  play.timerId=setTimeout(scheduler,LOOKAHEAD);
 }
 
 /* ---- visual sync ---- */
-let rafId=null;
 function draw(){
-  while(uiQueue.length && uiQueue[0].time <= ctx.currentTime){
-    const ev=uiQueue.shift();
-    renderBeat(ev);
+  if(!ctx) return;
+  while(play.queue.length && play.queue[0].time <= ctx.currentTime){
+    renderBeat(play.queue.shift());
   }
-  rafId=requestAnimationFrame(draw);
+  play.rafId=requestAnimationFrame(draw);
 }
 
 const digitsEl=$("digits"), beatsEl=$("beats");
+const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
 function buildDigits(pat){
   digitsEl.innerHTML="";
   pat.forEach((n,i)=>{
@@ -405,36 +580,53 @@ function buildDigits(pat){
     d.textContent=n; digitsEl.appendChild(d);
   });
 }
-let lastPatIdx=-1;
+function progressText(ev){
+  const parts=[];
+  if(ev.total>1) parts.push((ev.pos+1)+"/"+ev.total);
+  if(ev.kind==="play")
+    parts.push("повтор "+(cfg.repeats===0 ? (ev.rep+1)+" · ∞" : (ev.rep+1)+"/"+cfg.repeats));
+  return parts.join(" · ");
+}
 function renderBeat(ev){
+  if(ev.patIdx!==play.lastPatIdx){ play.lastPatIdx=ev.patIdx; buildDigits(PATTERNS[ev.patIdx]); }
+  if(ev.pos!==play.lastPos){ play.lastPos=ev.pos; $("nextPat").classList.remove("armed"); }
+
   if(ev.kind==="count" || ev.kind==="pause"){       // intro & between patterns: show upcoming combo big, dots count down
-    if(ev.patIdx!==lastPatIdx){ lastPatIdx=ev.patIdx; buildDigits(PATTERNS[ev.patIdx]); }
     [...digitsEl.children].forEach(d=>d.classList.remove("active"));
     const left = ev.kind==="count" ? ev.n : (ev.pauseTotal-ev.pauseBeat);   // 4,3,2,1
     [...beatsEl.children].forEach((b,i)=>b.classList.toggle("on", i<left));
+    $("progress").textContent=progressText(ev);
     $("queue").textContent="приготовься: "+fmt(PATTERNS[ev.patIdx]);
     return;
   }
-  if(ev.patIdx!==lastPatIdx){
-    lastPatIdx=ev.patIdx;
-    buildDigits(PATTERNS[ev.patIdx]);
-  }
-  const digs=[...digitsEl.children];
-  const dots=[...beatsEl.children];
 
-  digitsEl.classList.remove("preview");
+  const digs=[...digitsEl.children];
   digs.forEach((d,i)=>d.classList.toggle("active",i===ev.beat));
-  dots.forEach((b,i)=>b.classList.toggle("on",i<=ev.beat));
-  const cur=order.indexOf(ev.patIdx);
-  const np=order[(cur+1)%order.length];
-  $("queue").textContent = order.length>1 ? "далее: "+fmt(PATTERNS[np]) : "";
+  [...beatsEl.children].forEach((b,i)=>b.classList.toggle("on",i<=ev.beat));
+  $("progress").textContent=progressText(ev);
+
+  if(ev.total<2){
+    $("queue").textContent="";
+  }else if(cfg.shuffle && ev.pos===ev.total-1){
+    $("queue").textContent="далее: случайная";
+  }else{
+    const np=play.order[(ev.pos+1)%ev.total];
+    $("queue").textContent = "далее: "+fmt(PATTERNS[np])+(cfg.repeats===0 ? " — по кнопке" : "");
+  }
+
   // screen flash on downbeat
-  if(ev.beat===0){
+  if(ev.beat===0 && !(reduceMotion && reduceMotion.matches)){
     const f=$("flash");
     f.style.transition="none"; f.style.opacity="0.14";
     requestAnimationFrame(()=>{ f.style.transition="opacity .25s"; f.style.opacity="0"; });
   }
 }
+
+$("nextPat").onclick=()=>{
+  if(!play.on || play.order.length<2) return;
+  play.skip=true;                                  // takes effect at the next bar line
+  $("nextPat").classList.add("armed");
+};
 
 /* ---- wake lock (keep screen on) ---- */
 let wakeLock=null;
@@ -444,49 +636,86 @@ async function keepAwake(on){
     else if(wakeLock){ await wakeLock.release(); wakeLock=null; }
   }catch(e){}
 }
-function resumeAudio(){ if(ctx && ctx.state!=="running") ctx.resume().catch(()=>{}); }
+function resumeAudio(){
+  if(ctx && ctx.state!=="running") ctx.resume().catch(()=>{});
+  if(play.on) primeSilentChannel();
+}
 document.addEventListener("visibilitychange",()=>{
-  if(playing && document.visibilityState==="visible"){ keepAwake(true); resumeAudio(); }
+  if(play.on && document.visibilityState==="visible"){ keepAwake(true); resumeAudio(); }
 });
 // any touch revives audio after an iOS interruption (call/notification/lock/control-center)
-document.addEventListener("pointerdown",()=>{ if(playing) resumeAudio(); }, {passive:true});
+document.addEventListener("pointerdown",()=>{ if(play.on) resumeAudio(); }, {passive:true});
 
 /* ---- start / stop ---- */
 async function startPlay(){
+  if(play.on || play.starting) return;    // `await` below yields: a second tap must not start a rival scheduler
   if(selected.size===0) return;
-  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
-  ctx.onstatechange=()=>{ if(playing && ctx.state!=="running") ctx.resume().catch(()=>{}); };
-  if(ctx.state!=="running") await ctx.resume().catch(()=>{});
+  play.starting=true;
+  const sb=$("start"); sb.disabled=true;
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    if(!master){ master=ctx.createGain(); master.connect(ctx.destination); }
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(1,ctx.currentTime);
+    ctx.onstatechange=()=>{ if(play.on && ctx.state!=="running") ctx.resume().catch(()=>{}); };
+    primeSilentChannel();
+    if(ctx.state!=="running"){ try{ await ctx.resume(); }catch(e){} }
+    prewarm();
 
-  order=[...selected].sort((a,b)=>a-b);
-  posInOrder=0; beat=0; rep=0; phase="play"; pauseBeat=0; countIn=COUNT_BEATS; lastPatIdx=-1; uiQueue=[];
-  digitsEl.classList.remove("preview");
+    play.order=[...selected].sort((a,b)=>a-b);
+    if(cfg.shuffle) shuffleInPlace(play.order);
+    play.pos=0; play.beat=0; play.rep=0; play.phase="play"; play.pauseBeat=0;
+    play.countIn=COUNT_BEATS; play.skip=false;
+    play.lastPatIdx=-1; play.lastPos=-1; play.queue=[];
 
-  // beat dots
-  beatsEl.innerHTML=""; for(let i=0;i<4;i++) beatsEl.appendChild(document.createElement("i"));
-  buildDigits(PATTERNS[order[0]]);
+    // beat dots
+    beatsEl.innerHTML=""; for(let i=0;i<4;i++) beatsEl.appendChild(document.createElement("i"));
+    buildDigits(PATTERNS[play.order[0]]);
+    $("progress").textContent=""; $("queue").textContent="";
+    const nb=$("nextPat");
+    nb.classList.toggle("hidden", play.order.length<2);
+    nb.classList.remove("armed");
 
-  playing=true;
-  $("setup").classList.add("hidden");
-  $("play").classList.remove("hidden");
-  const sb=$("start"); sb.textContent="■ Стоп"; sb.classList.add("stop");
-  keepAwake(true);
+    play.on=true;
+    $("setup").classList.add("hidden");
+    $("play").classList.remove("hidden");
+    sb.textContent="■ Стоп"; sb.classList.add("stop");
+    keepAwake(true);
 
-  nextNoteTime=ctx.currentTime+0.1;
-  scheduler();
-  draw();
+    play.nextNoteTime=ctx.currentTime+0.1;
+    scheduler();
+    draw();
+  }finally{
+    play.starting=false;
+    $("start").disabled=false;
+  }
 }
+
 function stopPlay(){
-  playing=false;
-  clearTimeout(timerId); cancelAnimationFrame(rafId);
+  play.on=false;
+  clearTimeout(play.timerId); cancelAnimationFrame(play.rafId);
+  play.timerId=null; play.rafId=null; play.queue.length=0;
+  if(ctx && master) silenceAll();
+  if(silentEl) silentEl.pause();
   $("play").classList.add("hidden");
   $("setup").classList.remove("hidden");
   const sb=$("start"); sb.textContent="▶ Старт"; sb.classList.remove("stop");
   keepAwake(false);
+  updateStart();
+  // let the fade finish, then release the audio hardware
+  setTimeout(()=>{ if(!play.on && ctx && ctx.state==="running") ctx.suspend().catch(()=>{}); },150);
 }
-$("start").onclick=()=>{ playing?stopPlay():startPlay(); };
 
-setBpm(80); updateStart();
+$("start").onclick=()=>{ play.on ? stopPlay() : startPlay(); };
+
+/* ---- init ---- */
+setBpm(cfg.bpm,false);
+applyRepsUI(); applyPauseUI(); applyShuffleUI();
+refreshGrid();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
 </script>
 </body>
 </html>
