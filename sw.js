@@ -1,6 +1,6 @@
 /* Finger Trainer — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v10";
+const CACHE = "finger-trainer-v11";
 const NAV_TIMEOUT = 3000;   // don't let a dead-slow network hold the launch hostage
 // Only the directory and index are aliases. Each drill keeps its own offline page.
 const PAGES = [["./", "./index.html"], ["./barre.html"]];

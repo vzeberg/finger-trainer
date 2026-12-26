@@ -2,6 +2,7 @@
 
 /* Static neck and movable markings use the same coordinates on both screen sizes. */
 const narrow = matchMedia("(max-width:680px), (max-height:500px) and (orientation:landscape)");
+const visibleFrets = 4;
 let fretboardGeometry;
 
 function buildFretboard(neck,first,keys){
@@ -11,7 +12,7 @@ function buildFretboard(neck,first,keys){
   const top = 36, pitch = narrowBoard ? 34 : 36;
   const y = n => top + 23 + (n-1)*pitch;
   const height = y(6)+23;
-  const cell = (width-start)/5;
+  const cell = (width-start)/visibleFrets;
   const x = n => start + (n-first)*cell;
   const center = n => x(n)+cell*.5;
   const fingerX = n => x(n)+cell*.71;
@@ -55,12 +56,12 @@ function buildFretboard(neck,first,keys){
   }
   svg += `<path d="M${start} ${top+1}H${width}M${start} ${height-1}H${width}" stroke="#aa8162" stroke-width="2" opacity=".8"/>`;
   svg += `<rect id="fretHighlight" y="${top}" width="${cell}" height="${height-top}" fill="#fdaa3c" opacity=".13"/>`;
-  for(let i=first;i<first+5;i++){
+  for(let i=first;i<first+visibleFrets;i++){
     if([3,5,7,9].includes(i)){
       svg += `<circle cx="${center(i)-(narrowBoard ? 5 : 0)}" cy="${(y(3)+y(4))/2}" r="8" fill="url(#pearl)" opacity=".84"/>`;
     }
   }
-  for(let i=first;i<=first+5;i++){
+  for(let i=first;i<=first+visibleFrets;i++){
     const at = x(i), nut = i===1;
     svg += `<rect x="${at-4}" y="${top}" width="10" height="${height-top}" fill="#120b06" opacity=".55"/>
       <rect x="${at-3}" y="${top}" width="${nut ? 10 : 6}" height="${height-top}" fill="${nut ? "#f5e8cb" : "url(#metal)"}"/>`;
@@ -90,7 +91,7 @@ function drawFretboard({first, highlight, fingers, activeStrings, pick=0, label,
     // The clipping path hides the highlight to the left when highlight is zero.
     neck.querySelector("#fretHighlight").setAttribute("x",x(highlight));
     let labels = "";
-    for(let i=first;i<first+5;i++){
+    for(let i=first;i<first+visibleFrets;i++){
       labels += `<text x="${center(i)}" y="21" fill="${i===highlight ? "#ffb44d" : "#b2b1b8"}" font-weight="${i===highlight ? 760 : 540}">${i}</text>`;
     }
     neck.querySelector("#fretLabels").innerHTML = labels;

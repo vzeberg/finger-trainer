@@ -427,7 +427,7 @@ function showShape(p,active){
   const alt = p.relax ? "Сними пальцы со струн." : "Указательным зажми струны с первой по "+p.count+"-ю на "+p.fret+"-м ладу."+
     (p.chord ? " Средний на 3-й струне, "+(p.fret+1)+"-й лад. Безымянный на 5-й и мизинец на 4-й, "+(p.fret+2)+"-й лад." : "");
   drawFretboard({
-    first:Math.max(1,p.fret-2), highlight:p.fret, fingers:markers,
+    first:Math.max(1,p.fret-1), highlight:p.fret, fingers:markers,
     activeStrings:p.relax ? [] : Array.from({length:p.count},(_,i)=>i+1),
     pick:active && !p.relax ? p.pick : 0, label:alt, keys:stringKeys
   });
