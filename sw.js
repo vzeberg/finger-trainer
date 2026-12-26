@@ -1,6 +1,6 @@
 /* Finger Trainer — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v14";
+const CACHE = "finger-trainer-v15";
 // Older workers ignore query strings. Change the filename in both pages when the board changes.
 const FRETBOARD = "./fretboard.v3.js";
 const NAV_TIMEOUT = 3000;   // don't let a dead-slow network hold the launch hostage
