@@ -15,23 +15,15 @@
 <link rel="stylesheet" href="./trainer.css">
 <style>
   /* The four steps can be inspected before starting the metronome. */
-  #digits{gap:clamp(8px,1vw,14px); margin-top:12px}
+  .intro{display:flex; flex-direction:column; gap:12px}
+  #digits{gap:clamp(10px,2vw,16px)}
   .dig{width:clamp(52px,5vw,62px); aspect-ratio:1; display:grid; place-items:center;
     border-radius:50%; border:1px solid #44454c; background:#28292f; font-size:28px; font-weight:680}
   .dig.active{background:var(--gold); border-color:var(--gold); color:#20160b}
   .dig:disabled{opacity:1}
-  .clock{text-align:center; line-height:1.12}
-  .clock small{display:block; color:var(--quiet); font-size:14px; font-weight:540; margin-top:3px}
-  #instruction{min-height:1.52em; gap:16px; margin-top:7px; font-variant-numeric:tabular-nums}
-  #beats{gap:6px; flex:none}
-  #beats i{width:8px; height:8px; background:#60616a; border-radius:50%}
-  #beats i.on{background:var(--gold)}
-  #legend{width:100%; justify-content:space-between}
-  #legend span:not(.on) b{background:#38393f; color:var(--text)}
-  #legend .on{color:var(--ink)}
   #tap{grid-area:rest; padding-inline:14px; min-height:44px; background:#27282d;
     border:1px solid #38393f; border-radius:12px; font-weight:570; min-width:106px}
-  #tap.hit,#reset.hit{color:var(--gold); background:var(--active)}
+  #tap.hit{color:var(--gold); background:var(--active)}
   #audioError,.hint{font-size:14px; color:var(--gold); margin-bottom:12px}
   #setup{min-width:0; scroll-margin-top:12px}
   #planTitle{font-size:19px; margin:0; letter-spacing:-.35px; font-weight:660}
@@ -67,11 +59,6 @@
     #grid button:not(:disabled):hover,#colhead button:not(:disabled):hover,.dig:not(:disabled):hover,#tap:hover{border-color:var(--gold)}
     #selection button:hover,.toggle:not(:disabled):hover,.choose:hover{color:white}
   }
-  @media (min-width:901px) and (max-width:1060px){
-    #legend{font-size:13px; gap:6px}
-    #legend span{gap:4px}
-    #legend b{width:19px; height:19px; font-size:12px}
-  }
   @media (min-width:901px) and (max-height:790px){
     .plan{padding:16px 14px 6px}
     .plan-top{margin-bottom:12px}
@@ -88,43 +75,29 @@
     .below{flex-wrap:wrap}
   }
   @media (max-width:680px){
-    #digits{gap:7px; margin-top:9px}
-    .dig{width:clamp(40px,11.3vw,54px); font-size:23px}
-    .clock small{font-size:12px; margin-top:1px}
-    #instruction{margin-top:2px; gap:10px}
-    #beats{gap:4px}
-    #beats i{width:7px; height:7px}
-    #legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+    .intro{gap:9px}
+    .dig{width:clamp(44px,12vw,54px); font-size:23px}
     #setup .plan{padding-inline:12px}
     .options{padding:8px 16px}
     .below{font-size:12px}
     .below p{order:-1}
     .grid button{font-size:clamp(12.5px,3.8vw,15px)}
     #tap{min-width:99px; padding-inline:10px}
-    #reset{font-size:0; gap:0; justify-content:center; width:44px}
-    #reset .icon{width:20px}
   }
   @media (max-width:380px){
-    #digits{gap:4px}
-    .dig{width:clamp(36px,11vw,42px); font-size:21px}
-    #legend{font-size:12px}
     .grid{gap:4px}
     .practice .choose{min-width:auto; font-size:13px}
     .toggle{font-size:13px}
-    #instruction{font-size:14px; gap:8px}
     .eyebrow{letter-spacing:.5px}
-    .clock{width:64px}
     #sound{width:44px; padding:0; justify-content:center; font-size:0; gap:0}
   }
+  @media (max-height:450px) and (orientation:landscape), (max-width:380px) and (max-height:620px){
+    header .wrap{padding-right:0}
+  }
   @media (max-height:500px) and (orientation:landscape){
-    #digits{gap:5px; margin-top:6px}
+    .intro{gap:6px}
+    #digits{gap:5px}
     .dig{width:clamp(30px,5.4vw,47px); font-size:19px}
-    #instruction{font-size:13px; gap:6px; margin-top:0}
-    #beats{gap:3px}
-    #beats i{width:6px; height:6px}
-    #legend{display:grid; grid-template-columns:repeat(2,1fr); gap:4px}
-    .clock{width:clamp(50px,9vw,74px)}
-    .clock small{font-size:10px; margin-top:0}
     .practice .choose{display:none}
     #tap{min-width:96px}
     .controls{grid-column:1}
@@ -133,9 +106,6 @@
   }
   @media (max-height:500px) and (max-width:620px) and (orientation:landscape){
     .practice{grid-template-columns:42% 1fr}
-    #instruction{font-size:12px}
-    .clock{width:48px}
-    #legend{font-size:11px}
   }
   @media (max-height:620px) and (max-width:380px){
     .pace{margin-top:8px; padding-top:6px; row-gap:0}
@@ -175,43 +145,19 @@
   </div>
 </header>
 <main class="wrap">
-  <div class="heading row between">
-    <h1>Независимость пальцев</h1>
-    <button class="row" type="button" id="reset" aria-label="Повторить аппликатуру с первой струны" title="Повторить с первой струны">
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8.2M3 4v6h6"/></svg>
-      Заново
-    </button>
-  </div>
+  <h1 class="sr">Независимость пальцев</h1>
   <p id="audioError" role="alert" hidden>Не удалось включить звук. Попробуй запустить тренировку ещё раз.</p>
   <div class="layout">
     <section class="practice panel" id="practice" aria-label="Упражнение">
       <div class="intro">
-        <div>
-          <div class="eyebrow" id="position"></div>
-          <div id="digits" class="row" role="group" aria-label="Шаги аппликатуры"></div>
-        </div>
-        <div class="clock" aria-hidden="true">
-          <svg viewBox="0 0 110 110">
-            <circle cx="55" cy="55" r="51" stroke="#38393d"/>
-            <circle id="ring" cx="55" cy="55" r="51" pathLength="100" stroke-dasharray="100 100"/>
-          </svg>
-          <div><span id="time"></span><small>струна</small></div>
-        </div>
-        <div id="instruction" class="row">
-          <span id="grip"></span><span id="beats" class="row" aria-hidden="true"></span>
-        </div>
+        <div class="eyebrow" id="position"></div>
+        <div id="digits" class="row" role="group" aria-label="Шаги аппликатуры"></div>
       </div>
       <figure>
         <div class="board">
           <svg id="neck" role="img"></svg>
           <div id="rest" hidden>Расслабь кисть</div>
         </div>
-        <figcaption class="row">
-          <span id="legend">
-            <span><b>1</b> Указательный</span><span><b>2</b> Средний</span>
-            <span><b>3</b> Безымянный</span><span><b>4</b> Мизинец</span>
-          </span>
-        </figcaption>
       </figure>
       <div class="controls row">
         <button type="button" class="primary row" id="start" aria-keyshortcuts="Space">
@@ -734,7 +680,7 @@ function draw(){
   play.rafId=requestAnimationFrame(draw);
 }
 
-const digitsEl=$("digits"), beatsEl=$("beats");
+const digitsEl=$("digits");
 const grips=["","1-й лад","лады 1 и 2","лады 1, 2 и 3","лады 1, 2, 3 и 4"];
 let displayed=null;
 const steps=Array.from({length:4},(_,i)=>{
@@ -760,13 +706,6 @@ function preview(beat=0){
 function showCountIn(){
   renderBeat({kind:"count",n:COUNT_BEATS,patIdx:play.order[play.pos],pos:play.pos,total:play.order.length});
 }
-function setDots(n,lit){
-  if(beatsEl.children.length!==n){
-    beatsEl.innerHTML="";
-    for(let i=0;i<n;i++) beatsEl.appendChild(document.createElement("i"));
-  }
-  [...beatsEl.children].forEach((b,i)=>b.classList.toggle("on",i<lit));
-}
 function say(text){
   const el=$("liveStatus");
   if(el.textContent!==text) el.textContent=text;
@@ -782,7 +721,6 @@ function drawGrip(ev){
   $("rest").hidden=!resting;
   $("neck").style.visibility=resting?"hidden":"visible";
   drawFretboard({first:1,highlight:high,fingers,activeStrings:high?[string]:[],pick:high?string:0,label});
-  [...$("legend").children].forEach((el,i)=>el.classList.toggle("on",i<high));
 }
 function resizeDiagram(){ if(displayed) drawGrip(displayed); }
 if(narrow.addEventListener) narrow.addEventListener("change",resizeDiagram);
@@ -794,7 +732,7 @@ function renderBeat(ev,downbeat=false){
   const string=ev.string || 1;
   if(!displayed || displayed.patIdx!==ev.patIdx || displayed.kind!==ev.kind ||
      displayed.total!==ev.total || displayed.pos!==ev.pos){
-    $("position").textContent=pat ? "Аппликатура "+(ev.pos+1)+" из "+ev.total : "Аппликатура";
+    if(!waiting) $("position").textContent=pat ? "Аппликатура "+(ev.pos+1)+" из "+ev.total : "Аппликатура";
     [...grid.children].forEach((button,i)=>{
       if(!previewing && i===ev.patIdx) button.setAttribute("aria-current","step");
       else button.removeAttribute("aria-current");
@@ -811,27 +749,16 @@ function renderBeat(ev,downbeat=false){
     button.classList.toggle("active",on);
     if(on) button.setAttribute("aria-current","step"); else button.removeAttribute("aria-current");
   });
-  $("reset").disabled=previewing && !ev.beat;
-  $("time").textContent=pat?string+"-я":"–";
-  $("ring").style.strokeDashoffset=pat?100*(1-string/STRING_COUNT):100;
   drawGrip(ev);
-  if(!pat){
-    $("grip").textContent="Выбери аппликатуру";
-    setDots(4,0);
-    return;
-  }
+  if(previewing) return;
   if(waiting){
     const pause=ev.kind==="pause";
     const left=pause?ev.pauseTotal-ev.pauseBeat:ev.n;
-    setDots(pause?ev.pauseTotal:COUNT_BEATS,left);
-    $("grip").textContent=(pause?"Пауза":"Приготовься")+" · "+left;
+    $("position").textContent=(pause?"Пауза":"Приготовься")+" · "+left;
     $("queue").textContent="Сейчас "+fmt(pat);
     say("Приготовься. "+pat.join(", ")+". "+left);
     return;
   }
-  setDots(4,ev.beat+1);
-  $("grip").textContent="Зажми "+grips[pat[ev.beat]];
-  if(previewing) return;
   play.lastPlayed=ev;
   // Announce a new string, not every beat at up to 240 BPM.
   if(ev.beat===0 || downbeat) say(string+"-я струна. "+pat.join(", "));
@@ -842,7 +769,6 @@ function renderBeat(ev,downbeat=false){
 
 /* Restart from the first string of the sounding pattern, even if the
    scheduler has already queued the next one. */
-let restartFxId=null;
 function restartPattern(){
   if(!play.on || !ctx) return;
   const t=ctx.currentTime;
@@ -858,11 +784,7 @@ function restartPattern(){
   play.nextNoteTime=t+0.1;
   lastTick=0;
   showCountIn();
-  const b=$("reset");
-  b.classList.add("hit");
-  clearTimeout(restartFxId); restartFxId=setTimeout(()=>b.classList.remove("hit"),150);
 }
-$("reset").onclick=()=>play.on ? restartPattern() : preview();
 
 /* Invalidate older requests even across a rapid start / stop / start. */
 let wakeLock=null, wakeRequest=0;
