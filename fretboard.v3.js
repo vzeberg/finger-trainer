@@ -5,11 +5,11 @@ const narrow = matchMedia("(max-width:680px), (max-height:500px) and (orientatio
 const visibleFrets = 4;
 let fretboardGeometry;
 
-function buildFretboard(neck,first,keys){
+function buildFretboard(neck,first,keys,showFretLabels){
   const narrowBoard = narrow.matches;
   const width = narrowBoard ? 424 : 660;
   const start = narrowBoard ? 36 : 38;
-  const top = 36, pitch = narrowBoard ? 34 : 36;
+  const top = showFretLabels ? 36 : 0, pitch = narrowBoard ? 34 : 36;
   const y = n => top + 23 + (n-1)*pitch;
   const height = y(6)+23;
   const cell = (width-start)/visibleFrets;
@@ -72,29 +72,33 @@ function buildFretboard(neck,first,keys){
       <rect x="${start}" y="${y(n)-thickness/2}" height="${thickness}" width="${width-start}" fill="${n<4 ? "#e5ded2" : "url(#wire)"}"/>`;
     if(n>=4) svg += `<path d="M${start} ${y(n)}H${width}" stroke="#3b291e" opacity=".36" stroke-dasharray=".65 1.65" stroke-width="${thickness}"/>`;
   }
-  neck.innerHTML = svg + '</g><g id="fretLabels" text-anchor="middle" font-size="17"></g>'+
+  neck.innerHTML = svg + '</g>'+
+    (showFretLabels ? '<g id="fretLabels" text-anchor="middle" font-size="17"></g>' : '')+
     '<g id="marks" text-anchor="middle" font-size="17" font-weight="690"></g>';
-  return {neck, first, narrowBoard, x, center, fingerX, y, start, width};
+  return {neck, first, narrowBoard, showFretLabels, x, center, fingerX, y, start, width};
 }
 
 /* Fingers are [finger number, fret, string, optional last string for a barre].
    The first string is at the top. A zero highlight or pick clears that cue. */
-function drawFretboard({first, highlight, fingers, activeStrings, pick=0, label, keys=[]}){
+function drawFretboard({first, highlight, fingers, activeStrings, pick=0, label, keys=[], showFretLabels=true}){
   const neck = document.getElementById("neck");
   if(!fretboardGeometry || fretboardGeometry.neck!==neck ||
-     fretboardGeometry.first!==first || fretboardGeometry.narrowBoard!==narrow.matches){
-    fretboardGeometry = buildFretboard(neck,first,keys);
+     fretboardGeometry.first!==first || fretboardGeometry.narrowBoard!==narrow.matches ||
+     fretboardGeometry.showFretLabels!==showFretLabels){
+    fretboardGeometry = buildFretboard(neck,first,keys,showFretLabels);
   }
   const {x,center,fingerX,y,start,width} = fretboardGeometry;
   if(fretboardGeometry.highlight!==highlight){
     fretboardGeometry.highlight = highlight;
     // The clipping path hides the highlight to the left when highlight is zero.
     neck.querySelector("#fretHighlight").setAttribute("x",x(highlight));
-    let labels = "";
-    for(let i=first;i<first+visibleFrets;i++){
-      labels += `<text x="${center(i)}" y="21" fill="${i===highlight ? "#ffb44d" : "#b2b1b8"}" font-weight="${i===highlight ? 760 : 540}">${i}</text>`;
+    if(showFretLabels){
+      let labels = "";
+      for(let i=first;i<first+visibleFrets;i++){
+        labels += `<text x="${center(i)}" y="21" fill="${i===highlight ? "#ffb44d" : "#b2b1b8"}" font-weight="${i===highlight ? 760 : 540}">${i}</text>`;
+      }
+      neck.querySelector("#fretLabels").innerHTML = labels;
     }
-    neck.querySelector("#fretLabels").innerHTML = labels;
   }
   let markup = "";
   for(let n=1;n<=6;n++){

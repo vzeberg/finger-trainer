@@ -217,7 +217,7 @@
   </div>
 </main>
 <script src="./trainer.js"></script>
-<script src="./fretboard.v2.js"></script>
+<script src="./fretboard.v3.js"></script>
 <script>
 "use strict";
 
@@ -720,7 +720,8 @@ function drawGrip(ev){
     string+"-я струна. Зажми "+grips[high]+".";
   $("rest").hidden=!resting;
   $("neck").style.visibility=resting?"hidden":"visible";
-  drawFretboard({first:1,highlight:high,fingers,activeStrings:high?[string]:[],pick:high?string:0,label});
+  drawFretboard({first:1,showFretLabels:false,highlight:high,fingers,
+    activeStrings:high?[string]:[],pick:high?string:0,label});
 }
 function resizeDiagram(){ if(displayed) drawGrip(displayed); }
 if(narrow.addEventListener) narrow.addEventListener("change",resizeDiagram);

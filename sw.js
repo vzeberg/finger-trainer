@@ -1,8 +1,8 @@
 /* Finger Trainer — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v13";
+const CACHE = "finger-trainer-v14";
 // Older workers ignore query strings. Change the filename in both pages when the board changes.
-const FRETBOARD = "./fretboard.v2.js";
+const FRETBOARD = "./fretboard.v3.js";
 const NAV_TIMEOUT = 3000;   // don't let a dead-slow network hold the launch hostage
 // Only the directory and index are aliases. Each drill keeps its own offline page.
 const PAGES = [["./", "./index.html"], ["./barre.html"]];
@@ -79,8 +79,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Previously cached HTML can still request the unversioned script.
-  if (path === FRETBOARD || path === "./fretboard.js") {
+  // Previously cached HTML can still request an earlier script name.
+  if (path === FRETBOARD || path === "./fretboard.v2.js" || path === "./fretboard.js") {
     e.respondWith(caches.match(FRETBOARD, {cacheName: CACHE}).then(hit => hit || fetch(FRETBOARD)));
     return;
   }
