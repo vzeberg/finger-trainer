@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finger Trainer">
+<meta name="theme-color" content="#101113">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Тренировка баррэ · Finger Trainer</title>
+<link rel="stylesheet" href="./trainer.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5.2a.8.8 0 0 1 1.2-.7l10 6.8a.8.8 0 0 1 0 1.4l-10 6.8a.8.8 0 0 1-1.2-.7Z"/><path d="M20 5v14" stroke-width="2.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4.5a1 1 0 0 1 1.55-.9L20 11.1a1 1 0 0 1 0 1.8L6.55 20.4a1 1 0 0 1-1.55-.9Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4.3" height="16" rx="1"/><rect x="14.7" y="4" width="4.3" height="16" rx="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+</svg>
+<header>
+  <div class="wrap row">
+    <div class="brand row" lang="en">
+      <svg viewBox="0 0 38 40" aria-hidden="true">
+        <path d="M3 6C8 0 29 0 35 6c5 6-4 23-12 30q-4 4-8 0C7 29-2 12 3 6" fill="#ffb44d"/>
+        <path d="M12 12v7m5-11v17m5-14v11m5-9v4" stroke="#1b1814" stroke-width="2.8" stroke-linecap="round" transform="rotate(12 19 18)"/>
+      </svg>
+      Finger Trainer
+    </div>
+    <nav class="row" aria-label="Тренажёры">
+      <a href="./index.html">Аппликатуры</a>
+      <span aria-current="page">Баррэ</span>
+    </nav>
+    <button type="button" id="sound" class="row" aria-label="Звук струн" aria-pressed="true">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="soundWaves"/>
+      </svg>
+      Звук
+    </button>
+    <button type="button" class="square" id="expand" hidden title="На весь экран" aria-label="На весь экран">
+      <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading row between">
+    <h1>Тренировка баррэ</h1>
+    <button class="row" type="button" id="reset" aria-label="Начать тренировку сначала" title="Сбросить тренировку">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8.2M3 4v6h6"/></svg>
+      Сначала
+    </button>
+  </div>
+  <p id="soundError" role="status" hidden>Не удалось включить звук. Нажми «Звук», чтобы попробовать ещё раз.</p>
+  <div class="layout">
+    <section class="practice panel" aria-label="Упражнение">
+      <div class="intro" id="intro">
+        <div>
+          <div class="eyebrow"><span id="position"></span><span id="fret"></span></div>
+          <h2 id="exercise"></h2>
+        </div>
+        <div class="clock" role="timer" aria-label="Осталось на этапе">
+          <svg viewBox="0 0 110 110" aria-hidden="true">
+            <circle cx="55" cy="55" r="51" stroke="#38393d"/>
+            <circle id="ring" cx="55" cy="55" r="51" pathLength="100" stroke-dasharray="100 100"/>
+          </svg>
+          <span id="time"></span>
+        </div>
+        <p id="instruction"></p>
+      </div>
+      <figure id="diagram">
+        <div class="board">
+          <svg id="neck" role="img"></svg>
+          <div id="stringKeys" role="group" aria-label="Послушать струну"></div>
+          <div id="rest" hidden>Расслабь кисть</div>
+        </div>
+        <figcaption class="row">
+          <span id="legend"></span>
+          <span id="cue"></span>
+        </figcaption>
+      </figure>
+      <div class="finish" id="finish" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+        <h2 id="result"></h2>
+        <p id="summary"></p>
+      </div>
+      <div class="controls row">
+        <button type="button" class="skip square" id="previous" title="Предыдущий этап" aria-label="Предыдущий этап"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
+        <button type="button" class="primary row" id="start" aria-keyshortcuts="Space">
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Начать</span>
+        </button>
+        <button type="button" class="skip square" id="next" title="Следующий этап" aria-label="Следующий этап"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
+      </div>
+      <div id="timing" class="pace">
+        <label for="bpm" class="tempo-title">Темп <span id="bpmValue"></span>
+          <span id="beatLength"></span>
+        </label>
+        <div class="tempo-control row">
+          <button type="button" class="square" id="bpmMinus" aria-label="Замедлить на 1 BPM">−</button>
+          <input id="bpm" type="range" min="15" max="120" value="30" step="1" aria-label="Темп перебора в BPM" aria-describedby="beatLength">
+          <button type="button" class="square" id="bpmPlus" aria-label="Ускорить на 1 BPM">+</button>
+        </div>
+        <label class="pause-setting row" title="Отдых после каждого прохода на этом этапе">Отдых
+          <select id="restSeconds" aria-label="Отдых после прохода на текущем этапе">
+            <option value="1">1 с</option>
+            <option value="1.5">1,5 с</option>
+            <option value="2">2 с</option>
+            <option value="2.5">2,5 с</option>
+            <option value="3">3 с</option>
+            <option value="4">4 с</option>
+            <option value="5">5 с</option>
+            <option value="6">6 с</option>
+            <option value="7">7 с</option>
+            <option value="8">8 с</option>
+            <option value="9">9 с</option>
+            <option value="10">10 с</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel plan" aria-labelledby="planTitle">
+        <div class="row between plan-top">
+          <h3 id="planTitle">План занятия</h3>
+          <span class="row length">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="planTime"></span>
+          </span>
+        </div>
+        <ol id="steps"></ol>
+        <div class="total">
+          <div class="row between"><span>Время занятия</span><span><span id="elapsed">0:00</span> / <span id="totalTime"></span></span></div>
+          <div class="progress" id="progress" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section class="tip panel" aria-labelledby="tipTitle">
+        <h3 class="row" id="tipTitle">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9ZM10 21h4"/></svg>
+          Подсказка
+        </h3>
+        <p id="advice"></p>
+        <div id="frets" class="frets row" role="group" aria-label="Лад для аккорда" hidden>
+          <button type="button" aria-label="1-й лад, фа мажор">1</button>
+          <button type="button" aria-label="2-й лад, фа-диез мажор">2</button>
+          <button type="button" aria-label="3-й лад, соль мажор">3</button>
+          <button type="button" aria-label="4-й лад, ля-бемоль мажор">4</button>
+          <button type="button" aria-label="5-й лад, ля мажор">5</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <div class="row below">
+    <p class="row shortcut"><kbd>Пробел</kbd> Старт и пауза</p>
+    <a class="mobile-link" href="./index.html">К аппликатурам <span aria-hidden="true">→</span></a>
+    <p class="row" id="today" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Сегодня тренировка пройдена</p>
+  </div>
+  <div class="sr" id="live" role="status" aria-atomic="true"></div>
+</main>
+<script src="./trainer.js"></script>
+<script src="./fretboard.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// The beat is shared by the picking exercises. Release time belongs to each exercise.
+const tempoSlider = $("bpm");
+const minTempo = +tempoSlider.min, maxTempo = +tempoSlider.max;
+const storedTempo = Number(read("tempo"));
+let bpm = Number.isInteger(storedTempo) && storedTempo>=minTempo && storedTempo<=maxTempo
+  ? storedTempo : 30;
+const restChoices = Array.from($("restSeconds").options, option=>Number(option.value));
+const steps = [
+  {name:"Малое баррэ", rounds:9, strings:[1,2,1,2,3], rest:2.5, detail:"Лады 1–9 · 2 и 3 струны",
+   tip:"Поставь указательный палец ближе к металлическому порожку справа, не касаясь его. Первая струна — самая тонкая."},
+  {name:"Чистый звук", rounds:8, strings:[1,2,3,4,5,6], rest:3, detail:"Все 6 струн",
+   tip:"Если струна глохнет, немного сдвинь палец вверх или вниз либо слегка поверни его на бок. Сразу усиливать нажим не нужно."},
+  {name:"Зажал — отпустил", rounds:6, strings:[0], hold:5000, rest:5, detail:"6 повторов",
+   tip:"Сыграй все струны одним движением. Зажим длится 5 секунд при любом темпе. Затем полностью расслабь кисть."},
+  {name:"Аккорд", rounds:4, strings:[1,2,3,4,5,6], rest:3, detail:"Форма F",
+   tip:"Выбери лад для аккорда. Когда все струны звучат чисто и рука свободна, сдвинь форму на один лад к первому."}
+];
+steps.forEach((s,i)=>{
+  const saved = Number(read("rest"+i));
+  if(restChoices.includes(saved)) s.rest = saved;
+});
+function timingFor(step){
+  const beat = step.hold || 60000/bpm;
+  const play = step.strings.length*beat;
+  const rest = step.rest*1000;
+  const cycle = play+rest;
+  return {beat,play,rest,cycle,length:cycle*step.rounds};
+}
+const timing = steps.map(timingFor);
+
+const chords = [null, "F", "F♯", "G", "A♭", "A"];
+const fingers = ["Указательный", "Средний", "Безымянный", "Мизинец"];
+function clock(seconds){
+  return Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0");
+}
+function read(key){
+  try{ return localStorage.getItem("finger-trainer:barre:"+key); }catch{ return null; }
+}
+function save(key, value){
+  try{ localStorage.setItem("finger-trainer:barre:"+key, value); }catch{}
+}
+function today(){
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth()+1, d.getDate()].join("-");
+}
+
+const savedFret = Number(read("fret"));
+let chordFret = [1,2,3,4,5].includes(savedFret) ? savedFret : 5;
+const check = '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>';
+steps.forEach((s,i)=>{
+  const li = document.createElement("li");
+  li.innerHTML = '<button type="button" class="step row"><span class="number">'+(i+1)+'</span>'+
+    '<span><strong>'+s.name+'</strong><small>'+s.detail+'</small></span><time></time></button>';
+  $("steps").appendChild(li);
+  li.firstElementChild.onclick = ()=>{
+    selectStep(i);
+    const practice = document.querySelector(".practice");
+    if(practice.getBoundingClientRect().top<0) practice.scrollIntoView({block:"start"});
+  };
+  const bar = document.createElement("i");
+  $("progress").appendChild(bar);
+});
+const buttons = [...document.querySelectorAll(".step")];
+const frets = [...$("frets").children];
+function setChord(fret){
+  chordFret = fret;
+  frets.forEach((b,i)=>b.setAttribute("aria-pressed", i+1===fret));
+  buttons[3].querySelector("strong").textContent = "Аккорд "+chords[fret];
+  buttons[3].querySelector("small").textContent = "Форма F на "+fret+"-м ладу";
+}
+frets.forEach((b,i)=>b.onclick=()=>{
+  if(!running) muteStrings();
+  setChord(i+1);
+  save("fret",chordFret);
+  render(true);
+});
+setChord(chordFret);
+
+// Work in milliseconds on the current beat grid. Round only for display.
+function positionAt(index,elapsed){
+  const t = timing[index];
+  const round = Math.floor((elapsed+.000001)/t.cycle);
+  const local = Math.max(0,elapsed-round*t.cycle);
+  const relax = local+.000001>=t.play;
+  const beat = Math.floor((local+.000001)/t.beat);
+  return {round,local,relax,beat};
+}
+function exerciseAt(index,elapsed,fret){
+  const step = steps[index], t = timing[index];
+  const {round,local,relax,beat} = positionAt(index,elapsed);
+  const pick = relax ? 0 : step.strings[beat];
+  const left = Math.max(1,Math.ceil(((relax ? t.cycle : t.play)-local-.000001)/1000));
+  const p = {
+    fret:index===3 ? fret : 5, count:6, chord:index===3, relax, pick,
+    stroke:round*step.strings.length+beat,
+    cue:relax ? "Отдых · "+left+" с" : "Играй "+pick+"-ю струну"
+  };
+  if(index===0){
+    p.fret = round+1;
+    p.count = beat<2 ? 2 : 3;
+    const next = p.fret<step.rounds ? "Дальше — "+(p.fret+1)+"-й лад." : "Дальше — полное баррэ на 5-м ладу.";
+    p.instruction = relax ? "Отпусти струны. "+next : p.count===2
+      ? "Зажми указательным пальцем две самые тонкие струны. Сыграй каждую отдельно."
+      : "Добавь третью струну под указательный палец. Сыграй все три по очереди.";
+  }else if(step.hold){
+    p.rep = round+1;
+    p.instruction = relax ? "Сними давление со струн и полностью расслабь кисть." : "Зажми все шесть струн на 5-м ладу и проведи по ним правой рукой.";
+    p.cue = (relax ? "Отпусти" : "Зажми")+" · "+left+" с";
+  }else{
+    p.instruction = relax ? "Отпусти струны и расслабь кисть перед следующим проходом." : p.chord
+      ? "Поставь форму F на "+fret+"-м ладу. Проверь каждую струну аккорда "+chords[fret]+" отдельно."
+      : "Зажми все шесть струн одним указательным пальцем. Перебирай их по одной.";
+  }
+  return p;
+}
+
+// Only the final exercise frets additional notes beyond the barre.
+const chordOffsets = [null,0,0,1,2,2,0];
+const fretAt = (p,n)=>p.fret+(p.chord ? chordOffsets[n] : 0);
+const stringFrequency = (p,n)=>frequencyAt(n,fretAt(p,n));
+
+let sound = read("sound")!=="off", audioContext, soundID=0, lastStroke="";
+let pendingResume=null;
+function resumeStrings(ctx){
+  // A new stroke replaces the pending note, but must not reset the audio timeout.
+  if(pendingResume) return pendingResume;
+  let timeout;
+  const limit=new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(new Error("Audio timeout")),1500);
+  });
+  pendingResume=Promise.race([ctx.resume(),limit]).then(()=>{
+    if(ctx.state!=="running") throw new Error("Audio unavailable");
+  }).finally(()=>{
+    clearTimeout(timeout);
+    pendingResume=null;
+  });
+  return pendingResume;
+}
+const samples = new Map(), playing = new Set();
+function suspendIfIdle(){
+  if(audioContext?.state==="running" && (!running || !sound) && !playing.size){
+    audioContext.suspend().catch(()=>{});
+  }
+}
+function muteStrings(){
+  soundID++;
+  if(!audioContext) return;
+  const t = audioContext.currentTime;
+  for(const [node,level] of playing){
+    level.gain.setValueAtTime(level.gain.value,t);
+    level.gain.linearRampToValueAtTime(0,t+.012);
+    node.stop(t+.014);
+  }
+  playing.clear();
+  if(!running || !sound) setTimeout(suspendIfIdle,40);
+}
+function playStrings(p, string=p.pick){
+  muteStrings();
+  if(!sound || document.hidden) return;
+  const id = soundID;
+  function failed(){
+    if(id!==soundID) return;
+    sound = false;
+    muteStrings();
+    if(audioContext && audioContext.state!=="running"){
+      audioContext.close().catch(()=>{});
+      audioContext=null;
+    }
+    showSound(sound);
+    $("soundError").hidden = false;
+    render(true);
+  }
+  try{
+    if(!audioContext || audioContext.state==="closed"){
+      const Context = window.AudioContext || window.webkitAudioContext;
+      audioContext = new Context();
+      samples.clear();
+      // Use the media playback route on phones which support audio sessions.
+      try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch{}
+    }
+    const ctx = audioContext;
+    const play = ()=>{
+      if(id!==soundID || document.hidden){ suspendIfIdle(); return; }
+      if(p.relax) return;
+      const strings = string ? [string] : [6,5,4,3,2,1];
+      // Prepare every buffer before scheduling the downstroke on the audio clock.
+      const buffers = strings.map(n=>{
+        const key = n+"-"+fretAt(p,n);
+        if(!samples.has(key)) samples.set(key,guitarBuffer(ctx,n,stringFrequency(p,n)));
+        return samples.get(key);
+      });
+      const now = ctx.currentTime;
+      buffers.forEach((buffer,i)=>{
+        const node = ctx.createBufferSource(), level = ctx.createGain();
+        node.buffer = buffer;
+        level.gain.value = string ? .52 : .15;
+        node.connect(level);
+        level.connect(ctx.destination);
+        const pair = [node,level];
+        playing.add(pair);
+        node.onended = ()=>{
+          playing.delete(pair);
+          node.disconnect();
+          level.disconnect();
+          suspendIfIdle();
+        };
+        node.start(now+i*.028);
+      });
+    };
+    if(ctx.state==="running") play();
+    else resumeStrings(ctx).then(play).catch(failed);
+  }catch{ failed(); }
+}
+function syncStrings(p){
+  // The press countdown changes every second. Pluck just once per repetition.
+  const key = p.relax ? "" : [stage,p.fret,p.stroke].join("/");
+  if(key===lastStroke) return;
+  lastStroke = key;
+  if(p.relax) muteStrings();
+  else playStrings(p);
+}
+$("sound").onclick=()=>{
+  sound = !sound;
+  save("sound",sound ? "on" : "off");
+  $("soundError").hidden = true;
+  showSound(sound);
+  if(!sound) muteStrings();
+  else if(running) playStrings(phase());
+  render(true);
+};
+showSound(sound);
+
+// Transparent native buttons line up with the six strings while the clock is stopped.
+const stringKeys = Array.from({length:6},(_,i)=>{
+  const button = document.createElement("button");
+  button.type = "button";
+  button.onclick = ()=>{
+    const p = phase();
+    if(running || ended || !sound || p.relax || i>=p.count) return;
+    playStrings(p,i+1);
+  };
+  $("stringKeys").appendChild(button);
+  return button;
+});
+
+function showShape(p,active){
+  $("rest").hidden = !p.relax;
+  $("neck").style.visibility = p.relax ? "hidden" : "visible";
+  $("stringKeys").hidden = running || p.relax || !sound;
+  if(!running && sound && !p.relax){
+    stringKeys.forEach((key,i)=>{
+      key.hidden = i>=p.count;
+      key.setAttribute("aria-label","Сыграть "+(i+1)+"-ю струну на "+fretAt(p,i+1)+"-м ладу");
+    });
+  }
+  const markers = [];
+  if(!p.relax){
+    markers.push([1,p.fret,1,p.count]);
+    if(p.chord) markers.push([2,fretAt(p,3),3],[3,fretAt(p,5),5],[4,fretAt(p,4),4]);
+  }
+  const alt = p.relax ? "Сними пальцы со струн." : "Указательным зажми струны с первой по "+p.count+"-ю на "+p.fret+"-м ладу."+
+    (p.chord ? " Средний на 3-й струне, "+(p.fret+1)+"-й лад. Безымянный на 5-й и мизинец на 4-й, "+(p.fret+2)+"-й лад." : "");
+  drawFretboard({
+    first:Math.max(1,p.fret-2), highlight:p.fret, fingers:markers,
+    activeStrings:p.relax ? [] : Array.from({length:p.count},(_,i)=>i+1),
+    pick:active && !p.relax ? p.pick : 0, label:alt, keys:stringKeys
+  });
+}
+
+let wakeLock, requestID=0;
+async function awake(on){
+  const id = ++requestID;
+  try{
+    if(!on){
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock?.release();
+    }else if(navigator.wakeLock){
+      const lock = await navigator.wakeLock.request("screen");
+      if(id!==requestID) await lock.release();
+      else wakeLock = lock;
+    }
+  }catch{}  // The timer also works without a screen lock.
+}
+
+/* progress is a position on the current beat grid. Keep actual time separately
+   so changing the tempo never adds to or subtracts from time already practised. */
+let stage = 0, ms = 0, anchor = 0, timer;
+let running = false, ended = false;
+const progress = steps.map(()=>0);
+const spent = steps.map(()=>0);
+const duration = i=>timing[i].length;
+const planned = i=>spent[i]+(duration(i)-progress[i]);
+const phase = ()=>exerciseAt(stage,ms,chordFret);
+const total = ()=>spent.reduce((a,b)=>a+b,0);
+const complete = ()=>progress.every((v,i)=>v===duration(i));
+const secondsLeft = value=>Math.max(0, Math.ceil((value-.000001)/1000));
+const elapsedTime = ()=>clock(ended && complete() ? secondsLeft(total()) : Math.floor((total()+.000001)/1000));
+const doneIcon = $("finish").querySelector("svg");
+let lastCue="", lastSecond=-1;
+
+function updateTiming(){
+  $("timing").hidden = ended;
+  tempoSlider.value = bpm;
+  tempoSlider.setAttribute("aria-valuetext",bpm+" уд/мин");
+  tempoSlider.style.setProperty("--fill",100*(bpm-minTempo)/(maxTempo-minTempo)+"%");
+  $("bpmValue").textContent = bpm+" BPM";
+  $("bpmMinus").disabled = bpm<=minTempo;
+  $("bpmPlus").disabled = bpm>=maxTempo;
+  const step = steps[stage];
+  $("beatLength").textContent = step.hold ? "Зажим "+step.hold/1000+" с" :
+    (60/bpm).toLocaleString("ru-RU",{maximumFractionDigits:2})+" с на струну";
+  $("restSeconds").value = String(step.rest);
+}
+
+// Map the same fraction of the current stroke (or rest) to the new grid.
+// This also preserves the position of stages left partway through.
+function retime(now){
+  timing.forEach((old,i)=>{
+    const next = timingFor(steps[i]);
+    if(old.beat===next.beat && old.rest===next.rest) return;
+    if(progress[i]===old.length){
+      progress[i] = next.length;
+    }else if(progress[i]>0){
+      const {round,local,relax} = positionAt(i,progress[i]);
+      const offset = relax ? next.play+Math.max(0,local-old.play)*next.rest/old.rest
+        : local*next.beat/old.beat;
+      progress[i] = Math.min(next.length,round*next.cycle+offset);
+    }
+    timing[i] = next;
+  });
+  ms = progress[stage];
+  anchor = now-ms;
+  render(true);
+}
+function setTempo(value){
+  const next = Math.min(maxTempo,Math.max(minTempo,Math.round(value)));
+  if(!Number.isFinite(next) || next===bpm) return;
+  const now = performance.now();
+  tick(now);
+  bpm = next;
+  retime(now);
+  save("tempo",bpm);
+}
+tempoSlider.oninput = e=>setTempo(Number(e.target.value));
+$("bpmMinus").onclick = ()=>setTempo(bpm-1);
+$("bpmPlus").onclick = ()=>setTempo(bpm+1);
+$("restSeconds").onchange = e=>{
+  const seconds = Number(e.target.value), index = stage;
+  if(!restChoices.includes(seconds) || seconds===steps[index].rest) return;
+  const now = performance.now();
+  tick(now);
+  steps[index].rest = seconds;
+  retime(now);
+  save("rest"+index,seconds);
+};
+
+function updateProgress(i){
+  $("progress").children[i].style.setProperty("--played",100*spent[i]/planned(i)+"%");
+}
+function updatePlan(){
+  const length = steps.reduce((sum,_,i)=>sum+planned(i),0);
+  $("planTime").textContent = $("totalTime").textContent = clock(secondsLeft(length));
+  buttons.forEach((b,i)=>{
+    const time = b.querySelector("time"), lengthMs = planned(i);
+    time.textContent = clock(secondsLeft(lengthMs));
+    time.setAttribute("datetime","PT"+lengthMs/1000+"S");
+    $("progress").children[i].style.flex = String(lengthMs);
+    updateProgress(i);
+    const done = progress[i]===duration(i);
+    const current = !ended && stage===i;
+    b.classList.toggle("done",done);
+    if(current) b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+    const number = b.querySelector(".number");
+    number.innerHTML = done && !current ? check+'<span class="sr">Выполнено</span>' : String(i+1);
+  });
+}
+
+function render(force=false){
+  if(force){
+    $("intro").hidden = $("diagram").hidden = ended;
+    $("finish").hidden = !ended;
+    $("previous").hidden = $("next").hidden = ended;
+    $("previous").disabled = stage===0;
+    $("next").disabled = stage===steps.length-1;
+    $("start").querySelector("use").setAttribute("href", running ? "#i-pause" : "#i-play");
+    $("start").querySelector("span").textContent = ended ? (complete() ? "Ещё раз" : "Продолжить") :
+      running ? "Пауза" : ms ? "Продолжить" : "Начать";
+    $("frets").hidden = ended || stage!==3;
+    $("advice").textContent = ended ? (complete() ?
+      "На следующем занятии повтори аккорд на том же ладу. Двигайся к первому ладу, когда струны зазвучат чисто без лишнего усилия." :
+      "Нажми «Продолжить», чтобы вернуться к первому незавершённому этапу.") : steps[stage].tip;
+    $("today").hidden = read("today")!==today();
+    updateTiming();
+    updatePlan();
+  }
+  const elapsed = elapsedTime();
+  if($("elapsed").textContent!==elapsed) $("elapsed").textContent = elapsed;
+  if(!force) updateProgress(stage);
+  if(ended) return;
+  const p = phase();
+  const second = secondsLeft(duration(stage)-ms);
+  $("ring").style.strokeDashoffset = 100*progress[stage]/duration(stage);
+  if(force || lastSecond!==second){
+    lastSecond = second;
+    $("time").textContent = clock(second);
+  }
+  const cueKey = [stage,p.count,p.pick,p.cue,p.fret,p.rep].join("/");
+  if(force || lastCue!==cueKey){
+    lastCue = cueKey;
+    $("position").textContent = "Этап "+(stage+1)+" из "+steps.length;
+    $("fret").textContent = stage===0 ? steps[0].name : p.fret+"-й лад";
+    $("exercise").textContent = stage===0 ? p.fret+"-й лад · "+p.count+" струны" :
+      p.rep ? (p.relax ? "Отпусти" : "Зажми")+" · "+p.rep+" из 6" :
+      p.chord ? "Аккорд "+chords[chordFret] : steps[stage].name;
+    $("instruction").textContent = p.instruction;
+    const status = (!running && ms ? "Пауза. " : "")+p.instruction;
+    if($("live").textContent!==status) $("live").textContent = status;
+    let cue = p.cue;
+    if(!running && sound && !p.relax){
+      cue = "Нажми на струну";
+    }else if(!running && !ms){
+      cue = p.rep ? "Зажим · 5 с" : p.count===2 ? "Струны 1 и 2" : "Все 6 струн";
+    }
+    $("cue").textContent = cue;
+    $("cue").dataset.active = running;
+    $("cue").dataset.rest = p.relax;
+    $("legend").innerHTML = fingers.slice(0,p.chord ? 4 : 1)
+      .map((f,i)=>'<span><b>'+(i+1)+'</b>'+f+'</span>').join("");
+    showShape(p,running || ms>0);
+  }
+  if(running) syncStrings(p);
+}
+function stop(){
+  running = false;
+  clearInterval(timer);
+  lastStroke = "";
+  muteStrings();
+  awake(false);
+}
+function finish(){
+  stop();
+  ended = true;
+  const full = complete();
+  if(full) save("today",today());
+  doneIcon.toggleAttribute("hidden",!full);
+  $("result").textContent = full ? "Тренировка завершена" : "Аккорд отработан";
+  $("summary").textContent = full ? "Все четыре этапа пройдены за "+elapsedTime()+". Отпусти гриф и дай кисти отдохнуть." :
+    "Время занятия — "+elapsedTime()+". Остались незавершённые этапы.";
+  $("live").textContent = $("result").textContent+". "+$("summary").textContent;
+  render(true);
+}
+function tick(now=performance.now()){
+  if(!running) return;
+  ms = Math.max(progress[stage],now-anchor);
+  let changed = false;
+  while(ms+.000001>=duration(stage)){
+    const length = duration(stage);
+    spent[stage] += length-progress[stage];
+    progress[stage] = length;
+    if(stage===steps.length-1){ finish(); return; }
+    // A previous manual jump may have completed later steps already.
+    do{ stage++; }while(stage<steps.length-1 && progress[stage]===duration(stage));
+    if(complete()){ finish(); return; }
+    ms = Math.max(0,ms-length)+progress[stage];
+    anchor = now-ms;
+    changed = true;
+  }
+  spent[stage] += ms-progress[stage];
+  progress[stage] = ms;
+  render(changed);
+}
+
+function start(){
+  if(running) return;
+  if(ended){
+    if(complete()) reset();
+    else selectStep(progress.findIndex((v,i)=>v<duration(i)));
+  }
+  anchor = performance.now()-ms;
+  running = true;
+  timer = setInterval(tick,25);
+  // A tap resuming mid-rest should unlock mobile audio without playing a note.
+  if(phase().relax && sound) playStrings(phase());
+  awake(true);
+  render(true);
+}
+function pause(){
+  if(!running){ muteStrings(); return; }
+  tick();
+  stop();
+  render(true);
+}
+function selectStep(index){
+  if(index<0 || index>=steps.length || (!ended && index===stage)) return;
+  if(running) tick();
+  else muteStrings();
+  ended = false;
+  stage = index;
+  // Replaying a completed stage extends the plan. Only a full reset erases spent time.
+  if(progress[stage]===duration(stage)) progress[stage] = 0;
+  ms = progress[stage];
+  anchor = performance.now()-ms;
+  render(true);
+}
+function reset(){
+  stop();
+  ended = false;
+  stage = ms = 0;
+  progress.fill(0);
+  spent.fill(0);
+  render(true);
+}
+$("start").onclick = ()=>running ? pause() : start();
+$("reset").onclick = reset;
+$("previous").onclick = ()=>selectStep(stage-1);
+$("next").onclick = ()=>selectStep(stage+1);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) pause();
+  else $("today").hidden = read("today")!==today();
+});
+window.addEventListener("pagehide",pause);
+function resizeDiagram(){
+  if(!ended) showShape(phase(),running || ms>0);
+}
+if(narrow.addEventListener) narrow.addEventListener("change",resizeDiagram);
+else narrow.addListener(resizeDiagram);
+render(true);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
