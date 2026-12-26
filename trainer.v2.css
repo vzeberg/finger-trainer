@@ -57,7 +57,7 @@ h2{margin:8px 0 4px; font-weight:690; font-size:clamp(27px,2.5vw,32px); line-hei
 figure{margin-block:auto; padding:22px 0 24px}
 .board{position:relative; container-type:inline-size}
 #rest{position:absolute; inset:0; z-index:1; display:grid; place-items:center;
-  border-radius:14px; border:1px solid #376352; background:#142e26; color:#99efc5;
+  border-radius:14px; border:1px solid #694c28; background:var(--active); color:var(--gold);
   text-align:center; font-size:clamp(23px,6.6vw,52px); font-size:9cqw;
   font-weight:730; line-height:1.1; letter-spacing:-.03em}
 #stringKeys button{position:absolute; left:0; width:100%; border-radius:6px; touch-action:manipulation}
@@ -69,8 +69,7 @@ figcaption{justify-content:space-between; margin-top:16px; gap:8px; flex-wrap:wr
 #legend span{display:flex; align-items:center; gap:7px}
 #legend b{display:grid; place-items:center; width:22px; height:22px; font-size:13px; font-weight:760; color:#21170c; background:var(--gold); border-radius:50%}
 #cue{min-width:8.6em; justify-content:flex-end; display:flex; align-items:center; gap:7px; color:var(--text); font-weight:550; font-variant-numeric:tabular-nums}
-#cue[data-active=true]{color:var(--gold)}
-#cue[data-rest=true]{color:var(--success)}
+#cue[data-active=true],#cue[data-rest=true]{color:var(--gold)}
 .controls{justify-content:center; gap:20px; padding-top:24px; border-top:1px solid var(--line)}
 .skip{width:50px; height:50px; border-radius:50%; color:var(--text); background:#27282d; border:1px solid #38393f}
 .skip .icon{width:19px; height:19px; fill:currentColor}
