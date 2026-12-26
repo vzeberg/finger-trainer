@@ -1,6 +1,8 @@
 /* Finger Trainer — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v12";
+const CACHE = "finger-trainer-v13";
+// Older workers ignore query strings. Change the filename in both pages when the board changes.
+const FRETBOARD = "./fretboard.v2.js";
 const NAV_TIMEOUT = 3000;   // don't let a dead-slow network hold the launch hostage
 // Only the directory and index are aliases. Each drill keeps its own offline page.
 const PAGES = [["./", "./index.html"], ["./barre.html"]];
@@ -8,7 +10,7 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./trainer.css",
   "./trainer.js",
-  "./fretboard.js",
+  FRETBOARD,
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
@@ -53,7 +55,7 @@ self.addEventListener("fetch", e => {
     const keys = PAGES.find(group => group.includes(path));
     if (!keys) return;
     const net = Promise.race([
-      fetch(req),
+      fetch(req, {cache:"no-cache"}),
       new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), NAV_TIMEOUT)),
     ]);
 
@@ -77,6 +79,11 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // Previously cached HTML can still request the unversioned script.
+  if (path === FRETBOARD || path === "./fretboard.js") {
+    e.respondWith(caches.match(FRETBOARD, {cacheName: CACHE}).then(hit => hit || fetch(FRETBOARD)));
+    return;
+  }
   if (!ASSETS.includes(path)) return;
   // Register the refresh during dispatch so it can finish after a cache hit.
   const net = fetch(req);
