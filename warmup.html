@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finger Trainer">
+<meta name="theme-color" content="#101113">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Разминка перед игрой · Finger Trainer</title>
+<link rel="stylesheet" href="./trainer.v3.css">
+<style>
+  #expand{margin-left:auto}
+  .practice{align-self:stretch}
+  .exercise{display:flex; flex:1; flex-direction:column; gap:16px}
+  .caption{gap:12px}
+  #reps{color:var(--gold); gap:8px; flex:none; font-size:clamp(17px,2vw,22px); font-weight:650}
+  #diagram{display:block; width:100%; max-height:clamp(225px,100vh - 570px,290px); margin:auto; flex:1; min-height:210px;
+    fill:none; stroke-linecap:round; stroke-linejoin:round}
+  .skin{fill:#f1d3b5; stroke:#25242b; stroke-width:2.4}
+  .shade{fill:#d7ac8e; stroke:none}
+  .shirt{fill:#647188; stroke:#23242c; stroke-width:2.5}
+  .fold{fill:#485367; stroke:none}
+  .hair{fill:#39353c; stroke:#201f25; stroke-width:2.5}
+  .detail{fill:none; stroke:#56423c; stroke-width:2.2}
+  .motion{fill:none; stroke:var(--gold); stroke-width:4.5; marker-end:url(#arrow)}
+  #instruction{font-size:18px; text-align:center; text-wrap:balance; margin:0 auto 6px; max-width:50ch}
+  #start .icon{fill:none; stroke-width:2.6}
+  .safety{color:var(--text); font-size:14px; text-align:center; margin-top:18px; text-wrap:balance}
+  .safety strong{color:var(--gold); font-weight:590}
+  .plan{padding:21px 14px 14px}
+  .plan-top{gap:10px}
+  #doneCount{font-size:14px; color:var(--quiet); font-variant-numeric:tabular-nums}
+  #steps{display:flex; flex-direction:column; gap:2px; margin:12px 0 0}
+  .step{gap:10px; padding:7px 9px; min-height:48px; border-radius:12px}
+  .step .number{width:28px; height:28px; font-size:13px}
+  .step small{margin:0 0 0 auto; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .notes{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:24px 2px}
+  .notes h3{font-size:16px; margin-bottom:5px}
+  .notes p{font-size:14px; color:var(--text); line-height:1.55}
+  .below a{color:var(--quiet); text-decoration:underline; text-underline-offset:3px}
+  .finish a{justify-content:center; flex:none; width:min(208px,100%); min-height:50px; font-size:16px; font-weight:610}
+  .finish a:last-child{color:var(--gold); border-radius:14px; background:var(--active); border:1px solid #694c28}
+  #current[hidden]~.safety{display:none}
+  @media (min-width:901px) and (max-height:790px){
+    .step{min-height:44px; padding-block:5px}
+    .plan{padding-block:14px 10px}
+    .exercise{gap:12px}
+    .safety{margin-top:14px}
+  }
+  @media (max-width:1020px){
+    #instruction{font-size:17px}
+  }
+  @media (max-width:900px){
+    #diagram{flex:auto; min-height:0; max-height:235px}
+    .notes{gap:16px}
+  }
+  @media (max-width:680px){
+    .heading h1{font-size:clamp(20px,5.4vw,27px)}
+    .exercise{gap:12px}
+    #reps{gap:5px; font-size:16px}
+    #reps .icon{width:18px; height:18px}
+    #instruction{font-size:16px; margin-bottom:2px}
+    .safety{font-size:13px; margin-top:12px}
+    .plan{padding:16px 10px 10px}
+    .step{padding-inline:7px}
+    .notes{grid-template-columns:1fr; margin:18px 4px 8px}
+    .below a{display:flex; align-items:center; min-height:44px}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    .practice{display:flex}
+    .exercise{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px}
+    #diagram{grid-column:2; grid-row:1/4; max-height:195px}
+    #instruction{grid-column:1; text-align:left; font-size:14px; margin:0; align-self:center}
+    .caption{gap:6px}
+    #exercise{font-size:19px; margin:4px 0}
+    #reps{font-size:15px}
+    #reps .icon{display:none}
+    .safety{margin-top:6px}
+    .finish{gap:6px}
+    .finish>svg{width:42px; height:42px; padding:9px}
+    .finish h2{font-size:20px; margin:0}
+    .finish a{min-height:44px}
+  }
+  @media (max-width:480px), (max-width:620px) and (max-height:500px) and (orientation:landscape){
+    .caption{display:grid; grid-template-columns:1fr auto; gap:0}
+    .caption>div:first-child{display:contents}
+    #exercise{grid-column:1/-1}
+    #reps{grid-column:2; grid-row:1}
+  }
+  @media (max-width:480px) and (orientation:portrait){
+    #instruction{min-height:4.56em}
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5.2a.8.8 0 0 1 1.2-.7l10 6.8a.8.8 0 0 1 0 1.4l-10 6.8a.8.8 0 0 1-1.2-.7Z"/><path d="M20 5v14" stroke-width="2.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+</svg>
+<header>
+  <div class="wrap row">
+    <div class="brand row" lang="en">
+      <svg viewBox="0 0 38 40" aria-hidden="true">
+        <path d="M3 6C8 0 29 0 35 6c5 6-4 23-12 30q-4 4-8 0C7 29-2 12 3 6" fill="#ffb44d"/>
+        <path d="M12 12v7m5-11v17m5-14v11m5-9v4" stroke="#1b1814" stroke-width="2.8" stroke-linecap="round" transform="rotate(12 19 18)"/>
+      </svg>
+      Finger Trainer
+    </div>
+    <nav class="row" aria-label="Тренажёры">
+      <a href="./index.html">Аппликатуры</a>
+      <a href="./barre.html">Баррэ</a>
+      <span aria-current="page">Разминка</span>
+    </nav>
+    <button type="button" class="square" id="expand" hidden title="На весь экран" aria-label="На весь экран">
+      <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading row between">
+    <h1>Разминка перед игрой</h1>
+    <button class="row" type="button" id="reset" aria-label="Начать разминку сначала" title="Сбросить разминку">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8.2M3 4v6h6"/></svg>
+      Сначала
+    </button>
+  </div>
+  <div class="layout">
+    <section class="practice panel" id="practice" aria-label="Упражнение">
+      <div class="exercise" id="current">
+        <div class="caption row between">
+          <div>
+            <div class="eyebrow" id="position"></div>
+            <h2 id="exercise"></h2>
+          </div>
+          <div class="row" id="reps">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
+            <span id="amount"></span>
+          </div>
+        </div>
+        <svg id="diagram" viewBox="0 0 480 216" aria-hidden="true">
+          <defs>
+            <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="15" refY="10" orient="auto-start-reverse">
+              <path d="M5 2l10 8-10 8" stroke="#ffb44d" stroke-width="4.5"/>
+            </marker>
+            <!-- Upper body, with the origin at the base of the neck. -->
+            <g id="bust">
+              <path class="shirt" d="M-89 92l6-42q2-19 18-25l43-17h44l43 17q16 6 18 25l6 42"/>
+              <path class="fold" d="M-64 91l4-45 8 45m116 0-4-45-8 45M-37 16q37 55 74 0Q0 68-37 16"/>
+              <path class="skin" d="M-18-36v34q0 8-11 13 27 35 58 0Q18 6 18-2v-34Z"/>
+              <path class="shade" d="M-17-25v29q25 4 34-25Z"/>
+            </g>
+            <g id="profile">
+              <path class="skin" d="M20-17q18-15 14-43C29-94-31-97-37-62l-1 16-8 13q-2 4 8 5l3 16q1 7 11 6l12-2q10-2 15-10"/>
+              <path class="hair" d="M-34-62q-12-4-10-19 6 2 15-4 35-20 58 1 21 15 7 53l-13 15L13-30 6-37l-6-2-2-15q-11 1-17-10Z"/>
+              <path class="skin" d="M3-40c3-14 17-11 14 0q-4 14-12 11"/>
+              <path class="detail" d="M8-38l3-4m-46-10 9 1m-6 7v2m-4 22 7-1"/>
+            </g>
+            <g id="face">
+              <path class="skin" d="M-32-55C-30-102 30-102 32-55v7c12-6 8 17-2 17C15 4-15 4-30-31c-10 0-14-23-2-17Z"/>
+              <path class="hair" d="M-33-46q-11-19 2-36 12-15 37-11 14 1 20 9 18 1 8 38l-8-4-3-15q-28 9-44-1l-4 15Z"/>
+              <path class="detail" d="M-21-53l10 1m22 0 10-1m-6 10v2m-30-2v2m14 1-2 8h5m-8 9q6 3 12 0"/>
+            </g>
+            <g id="turnLeft">
+              <use href="#bust"/>
+              <use href="#profile"/>
+              <path class="motion" d="M-61-32q-23 7-44-2"/>
+            </g>
+            <g id="turn">
+              <use href="#turnLeft" transform="translate(132 110)"/>
+              <use href="#turnLeft" transform="translate(348 110) scale(-1 1)"/>
+            </g>
+            <g id="side">
+              <path class="skin" d="M-14-33l-4 42 46 15q-9-24-6-55"/>
+              <path class="shade" d="M-14-3l1-23 31-4Q10-6-14-3"/>
+              <path class="shirt" d="M-47 92q-4-52 27-85l46 8Q62 35 55 92"/>
+              <path class="fold" d="M-18 91l6-36 1 36M34 91l-2-43 12 43"/>
+            </g>
+            <g id="nod">
+              <g transform="translate(149 110)">
+                <use href="#side"/>
+                <use href="#profile" transform="translate(-8 3) rotate(-30 0 -29)"/>
+                <path class="motion" d="M-75-58Q-93-29-85 0"/>
+              </g>
+              <g transform="translate(350 110)">
+                <use href="#side"/>
+                <use href="#profile" transform="rotate(18 0 -29)"/>
+                <path class="motion" d="M-86-18q1-29 20-48"/>
+              </g>
+            </g>
+            <g id="shrug">
+              <g transform="translate(130 110)">
+                <use href="#bust" transform="translate(0 -20) scale(1 1.22)"/>
+                <use href="#face"/>
+                <path class="motion" marker-start="url(#arrow)" d="M-68-10v-39"/>
+                <path class="motion" marker-start="url(#arrow)" d="M68-10v-39"/>
+              </g>
+              <g transform="translate(344 110)">
+                <use href="#side"/>
+                <use href="#profile"/>
+                <path class="motion" d="M-23 41a30 30 0 1 0 15-17"/>
+              </g>
+            </g>
+            <!-- Waist-up figures. Mirror one pose for the opposite side. -->
+            <g id="torso">
+              <path class="skin" d="M-16-30L-18 9 0 32 18 9 16-30Z"/>
+              <path class="shirt" d="M-50 150l-9-96q-4-34 11-36l29-11q19 29 38 0l29 11q15 2 11 36l-9 96"/>
+              <path class="fold" d="M-49 149l-8-93 17 93m88 0 8-93-17 93"/>
+              <use href="#face"/>
+            </g>
+            <g id="swing">
+              <path class="skin" d="M-47 43l-34 65-10 76q-3 15-11 22l-5-5v-21l6-76 25-74Z"/>
+              <path class="shirt" d="M-47 17q-27-1-34 21l-10 28 40 14 10-35"/>
+              <path class="skin" d="M50 24l48-65 41-62 6-16q4-6 7 0l10-13 8 5-7 20-11 12-33 71-45 67Z"/>
+              <path class="shirt" d="M37 14q9-2 19-16L77-28l35 30-35 45q-11 15-23 15"/>
+              <use href="#torso"/>
+            </g>
+            <g id="arm">
+              <use href="#swing" transform="translate(124 92) scale(-.56 .56)"/>
+              <use href="#swing" transform="translate(356 92) scale(.56)"/>
+              <path class="motion" d="M77 36C7 80 38 163 75 172"/>
+              <path class="motion" d="M403 36c70 44 39 127 2 136"/>
+            </g>
+            <g id="sideBend">
+              <g transform="rotate(-17 0 150) scale(.65)">
+                <path class="skin" d="M-51 26l-31 90-18 91-8 24q-1 9 4 12l18-17 32-95 34-77Z"/>
+                <path class="shirt" d="M-43 16q-25 1-31 23l-13 37 38 12 11-42"/>
+                <path class="skin" d="M45 31l9-129q0-9-9-13l-84-30-19-3q-10-5-13-1l-15-1q-3-7 16-9l38-5 89 21q25 5 26 28l-4 142Z"/>
+                <path class="shirt" d="M36 14l10-13 3-37 41 2-1 51Q87 58 55 58"/>
+                <use href="#torso"/>
+                <path class="shirt" d="M-50 145l-1 78H51l-1-78" stroke="none"/>
+              </g>
+              <path class="motion" d="M-89-35q-22 24-19 59"/>
+            </g>
+            <g id="lean">
+              <use href="#sideBend" transform="translate(158 88) scale(.79)"/>
+              <use href="#sideBend" transform="translate(322 88) scale(-.79 .79)"/>
+            </g>
+            <!-- The wrist is the pivot for each hand. -->
+            <g id="wrist">
+              <path class="skin" d="M-26-82L-19 0Q-16 13 0 15Q16 14 19 0L26-82"/>
+              <path class="shade" d="M-24-81l7 81 7 6-7-87Z"/>
+            </g>
+            <g id="edge">
+              <path class="skin" d="M19-3l4 44-5 72c-1 12-13 13-14 3-3 9-14 4-14-3l-5-17q-7-1-8-10l-5-38q-1-8 3-21l7-33"/>
+              <path class="shade" d="M-16 2q-9 49 1 61l7 23-5 7q-6-2-6-13l-6-39Z"/>
+              <path class="detail" d="M-22 32q0-12 9-7l10 32q1 10-10 12l-4-16m4 42-1-24m6 41 1-39m11 43L5 69M-9-3Q0-7 11 0"/>
+            </g>
+            <g id="bend">
+              <g transform="translate(145 91)">
+                <use href="#wrist"/>
+                <use href="#edge" transform="rotate(32)"/>
+                <path class="motion" d="M-75 102q-25-10-30-43"/>
+              </g>
+              <g transform="translate(335 91)">
+                <use href="#wrist"/>
+                <use href="#edge" transform="rotate(-32)"/>
+                <path class="motion" d="M75 102q25-10 30-43"/>
+              </g>
+            </g>
+            <path id="hand" class="skin" d="M-27 40l2-39q0-7-8-16l-35-55q-7-11 0-15 9-5 19 7l13 17q5 6 5-6l-4-60c-1-15 18-17 19-1l4 50-1-64c0-15 20-15 20-1l2 64 1-53c1-15 19-14 19 0l-1 58 4-35c2-13 18-12 17 2l-4 62Q43-25 31-8l-1 48"/>
+            <g id="palmLines">
+              <path class="detail" opacity=".65" d="M-30-56q28 10 25 37m-6-44 39 5m-38 10q22 0 32 14M-15-1Q1-5 21-1"/>
+              <path class="shade" d="M28 39l-2-50q16-30 20-84l-2 49q-1 19-15 39v46Z"/>
+            </g>
+            <g id="palm">
+              <use href="#hand"/>
+              <use href="#palmLines"/>
+            </g>
+            <g id="knuckles">
+              <use href="#hand"/>
+              <path class="detail" opacity=".58" d="M-27-121l-1-8a4.5 4.5 0 0 1 9-1l1 8Zm20-14v-8a4.5 4.5 0 0 1 9 0v8Zm22 10v-8a4.5 4.5 0 0 1 9 0v8Zm21 23 1-7q1-9 8-2l-1 10Zm-63 2 7-1m14-7h8m13 7h8m11 16h6M-17-55l10 36m14-35-1 34m24-33-10 34"/>
+            </g>
+            <g id="circle">
+              <g transform="translate(143 168)">
+                <use href="#knuckles" transform="rotate(-13)"/>
+                <path class="motion" d="M-90-111a85 85 0 1 0 134-28"/>
+              </g>
+              <g transform="translate(337 168) scale(-1 1)">
+                <use href="#knuckles" transform="rotate(-13)"/>
+                <path class="motion" d="M-90-111a85 85 0 1 0 134-28"/>
+              </g>
+            </g>
+            <g id="rotate">
+              <use href="#palm" transform="translate(134 164)"/>
+              <use href="#knuckles" transform="translate(346 164) scale(-1 1)"/>
+              <path class="motion" d="M73 144C8 181 227 197 187 150"/>
+              <path class="motion" d="M407 144c65 37-154 53-114 6"/>
+            </g>
+            <g id="closed">
+              <path class="skin" d="M-26 40l-1-39q-27-32-26-67 0-19 17-28l67 3q17 2 17 19l-1 28q-1 23-18 44v40"/>
+              <path class="skin" d="M-43-70l1-24q0-19 23-13 11-13 25-2 17-6 23 8 19 0 19 14l-2 21q-2 15-21 7-8 12-21 3-16 10-22-3-19 8-25-11Z"/>
+              <path class="detail" d="M-19-107l1 48m24-50L4-56m25-45-4 42"/>
+              <path class="skin" d="M-50-45q-9-21 3-36 6-7 17-7l42 3c16 1 10 20-4 22l-21 3q19 12 12 35"/>
+              <path class="detail" d="M-6-81l13 1q8 6-2 12H-7M-17-2Q1-6 20-2"/>
+            </g>
+            <g id="fist">
+              <use href="#closed" transform="translate(124 161) scale(1.13)"/>
+              <use href="#palm" transform="translate(360 166)"/>
+              <path class="motion" marker-start="url(#arrow)" d="M215 106h46"/>
+            </g>
+            <g id="spread">
+              <use href="#palm" transform="translate(113 165)"/>
+              <g transform="translate(347 165)">
+                <path class="skin" d="M-27 40l2-35q1-14-17-30l-43-31q-11-8-5-15 5-7 16-3l33 15q12 4 5-9l-33-57c-7-15 10-21 17-9l36 56q6 8 6-3l-3-60c-1-16 19-18 20-3l5 65q1 10 6 0l21-54c5-14 23-7 18 7L38-68q-2 11 6 2l29-30c10-11 23 2 14 13L49-36 31-5l-1 45"/>
+                <path class="detail" opacity=".65" d="M-32-50q29 8 27 31m-6-44 39 5m-38 10q22 0 32 14M-15-1Q1-5 21-1"/>
+                <path class="motion" d="M-66-150q-32 19-38 51"/>
+                <path class="motion" d="M73-142q25 14 32 42"/>
+              </g>
+            </g>
+          </defs>
+          <use id="pose"/>
+        </svg>
+        <p id="instruction"></p>
+        <div class="controls row">
+          <button type="button" class="skip square" id="previous" title="Предыдущее упражнение" aria-label="Предыдущее упражнение"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
+          <button type="button" class="primary row" id="start" aria-keyshortcuts="Space">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Готово</span>
+          </button>
+          <button type="button" class="skip square" id="next" title="Следующее упражнение" aria-label="Следующее упражнение"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
+        </div>
+      </div>
+      <div class="finish" id="finish" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+        <h2>Разминка завершена</h2>
+        <p id="summary">Все упражнения выполнены. С чего начнёшь играть?</p>
+        <a class="primary row" href="./index.html">К аппликатурам</a>
+        <a class="row" href="./barre.html">К баррэ</a>
+      </div>
+      <p class="safety">Двигайся плавно, без растяжки. <strong>При боли остановись.</strong></p>
+      <div class="sr" id="live" role="status" aria-atomic="true"></div>
+    </section>
+    <aside class="panel plan" aria-labelledby="planTitle">
+      <div class="row between plan-top">
+        <h3 id="planTitle">План разминки</h3>
+        <span id="doneCount"></span>
+      </div>
+      <ol id="steps"></ol>
+    </aside>
+  </div>
+  <div class="notes">
+    <section>
+      <h3>Перед началом</h3>
+      <p>Поставь стопы на ширину таза, чуть согни колени. Дыши ровно. Будь осторожен при высоком давлении или головокружении. При гипермобильности суставов обсуди разминку со специалистом.</p>
+    </section>
+    <section>
+      <h3>После игры</h3>
+      <p>Заверши занятие тихой и медленной игрой. Устройся поудобнее и сделай несколько спокойных вдохов. Мягкую растяжку оставь на конец занятия, когда мышцы уже разогреты.</p>
+    </section>
+  </div>
+  <div class="row below">
+    <p class="row shortcut"><kbd>Пробел</kbd> Отметить упражнение</p>
+    <a href="https://www.bapam.org.uk/dont-cramp-your-style/" target="_blank" rel="noopener noreferrer">По материалам BAPAM · Don’t Cramp Your Style ↗</a>
+  </div>
+</main>
+<script src="./trainer.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const exercises = [
+  {name:"Повороты головы", pose:"turn",
+   text:"Плавно поверни голову влево, затем вправо. Плечи оставь неподвижными."},
+  {name:"Наклоны головы", pose:"nod",
+   text:"Мягко опусти подбородок к груди. Выпрямись и слегка отклони голову назад."},
+  {name:"Движения плечами", pose:"shrug",
+   text:"Приподними и опусти плечи. Сделай ими круг вперёд, затем назад."},
+  {name:"Круги руками", pose:"arm",
+   text:"Плавно опиши круг одной рукой, затем другой. Выбери удобный размах."},
+  {name:"Наклоны в стороны", pose:"lean",
+   text:"Подними левую руку над головой и наклонись вправо. Выпрямись и смени сторону."},
+  {name:"Сгибание запястий", pose:"bend",
+   text:"Опусти руки вдоль тела ладонями к бёдрам. Плавно сгибай и разгибай кисти."},
+  {name:"Круги кистями", pose:"circle",
+   text:"Согни руки в локтях. Расслабь пальцы и описывай кистями небольшие круги."},
+  {name:"Повороты предплечий", pose:"rotate",
+   text:"Прижми локти к бокам без усилия. Поворачивай предплечья ладонями вверх и вниз."},
+  {name:"Сжатие кистей", pose:"fist",
+   text:"Мягко собери пальцы в кулак, затем раскрой ладонь."},
+  {name:"Разведение пальцев", pose:"spread",
+   text:"Разведи пальцы в стороны и снова сведи их вместе."}
+];
+const count = i => i < 5 ? "5 раз" : "10–15 раз";
+const done = new Set();
+let current = 0;
+const buttons = exercises.map((exercise,i)=>{
+  const li = document.createElement("li");
+  li.innerHTML = '<button type="button" class="step row"><span class="number"></span>'+
+    '<strong>'+exercise.name+'</strong><small>'+count(i)+'</small></button>';
+  $("steps").appendChild(li);
+  const button = li.firstElementChild;
+  button.onclick = ()=>{
+    show(i);
+    $("start").focus({preventScroll:true});
+  };
+  return button;
+});
+
+function show(index){
+  current = index;
+  const exercise = exercises[index];
+  $("current").hidden = !exercise;
+  $("finish").hidden = !!exercise;
+  $("doneCount").textContent = "Готово "+done.size+" из "+exercises.length;
+  buttons.forEach((button,i)=>{
+    if(i===index) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+    button.classList.toggle("done",done.has(i));
+    button.firstElementChild.innerHTML = done.has(i)
+      ? '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="sr">Выполнено</span>' : i+1;
+  });
+  if(exercise){
+    $("position").textContent = "Упражнение "+(index+1)+" из "+exercises.length;
+    $("exercise").textContent = exercise.name;
+    $("amount").textContent = count(index);
+    $("pose").setAttribute("href","#"+exercise.pose);
+    $("instruction").textContent = exercise.text;
+    $("previous").disabled = index===0;
+    $("next").disabled = index===exercises.length-1;
+    $("live").textContent = [$("position").textContent,exercise.name,count(index),exercise.text].join(". ");
+  }else{
+    $("live").textContent = "Разминка завершена";
+    $("finish").querySelector("a").focus({preventScroll:true});
+  }
+  if($("practice").getBoundingClientRect().top<0) $("practice").scrollIntoView({block:"start"});
+}
+$("start").onclick = ()=>{
+  if($("current").hidden) return;
+  done.add(current);
+  // Return to skipped exercises before showing the completion screen.
+  const next = exercises.findIndex((_,i)=>i>current && !done.has(i));
+  show(next===-1 ? exercises.findIndex((_,i)=>!done.has(i)) : next);
+};
+$("previous").onclick = ()=>show(current-1);
+$("next").onclick = ()=>show(current+1);
+$("reset").onclick = ()=>{
+  done.clear();
+  show(0);
+};
+show(0);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

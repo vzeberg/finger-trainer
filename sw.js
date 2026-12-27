@@ -1,12 +1,12 @@
 /* Finger Trainer — offline shell.
    Bump CACHE whenever a precached file changes, so clients pick the new build up. */
-const CACHE = "finger-trainer-v16";
-// Older workers ignore query strings. Version these filenames in both pages.
+const CACHE = "finger-trainer-v17";
+// Older workers ignore query strings. Version these filenames in all pages.
 const FRETBOARD = "./fretboard.v3.js";
-const STYLES = "./trainer.v2.css";
+const STYLES = "./trainer.v3.css";
 const NAV_TIMEOUT = 3000;   // don't let a dead-slow network hold the launch hostage
 // Only the directory and index are aliases. Each drill keeps its own offline page.
-const PAGES = [["./", "./index.html"], ["./barre.html"]];
+const PAGES = [["./", "./index.html"], ["./barre.html"], ["./warmup.html"]];
 const ASSETS = [
   "./manifest.webmanifest",
   STYLES,
@@ -81,7 +81,7 @@ self.addEventListener("fetch", e => {
   }
 
   // Previously cached HTML can still request earlier filenames.
-  const asset = path === "./trainer.css" ? STYLES :
+  const asset = path === "./trainer.css" || path === "./trainer.v2.css" ? STYLES :
     path === "./fretboard.v2.js" || path === "./fretboard.js" ? FRETBOARD : path;
   if (asset === FRETBOARD || asset === STYLES) {
     e.respondWith(caches.match(asset, {cacheName: CACHE}).then(hit => hit || fetch(asset)));
