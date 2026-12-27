@@ -14,12 +14,14 @@
 <title>Разминка перед игрой · Finger Trainer</title>
 <link rel="stylesheet" href="./trainer.v3.css">
 <style>
-  #expand{margin-left:auto}
   .practice{align-self:stretch}
-  .exercise{display:flex; flex:1; flex-direction:column; gap:16px}
+  .exercise{display:flex; flex:1; flex-direction:column; gap:12px}
   .caption{gap:12px}
-  #reps{color:var(--gold); gap:8px; flex:none; font-size:clamp(17px,2vw,22px); font-weight:650}
-  #diagram{display:block; width:100%; max-height:clamp(225px,100vh - 570px,290px); margin:auto; flex:1; min-height:210px;
+  .clock{width:98px; flex:none}
+  #time{font-size:27px}
+  #reps{color:var(--text); gap:7px; margin-top:7px; font-size:17px; font-weight:560}
+  #reps .icon{width:17px; height:17px; color:var(--gold)}
+  #diagram{display:block; width:100%; max-height:clamp(170px,100vh - 630px,280px); margin:auto; flex:1; min-height:170px;
     fill:none; stroke-linecap:round; stroke-linejoin:round}
   .skin{fill:#f1d3b5; stroke:#25242b; stroke-width:2.4}
   .shade{fill:#d7ac8e; stroke:none}
@@ -29,8 +31,15 @@
   .detail{fill:none; stroke:#56423c; stroke-width:2.2}
   .motion{fill:none; stroke:var(--gold); stroke-width:4.5; marker-end:url(#arrow)}
   #instruction{font-size:18px; text-align:center; text-wrap:balance; margin:0 auto 6px; max-width:50ch}
-  #start .icon{fill:none; stroke-width:2.6}
-  .safety{color:var(--text); font-size:14px; text-align:center; margin-top:18px; text-wrap:balance}
+  #start .check{fill:none; stroke-width:2.6}
+  .controls{padding-top:16px}
+  .timing{gap:4px; font-size:15px; color:var(--quiet); font-variant-numeric:tabular-nums}
+  #auto{min-height:44px; gap:9px; font-weight:560; color:var(--text)}
+  #auto::after{content:""; width:38px; height:23px; border-radius:20px;
+    background:radial-gradient(circle at 12px 50%,#eee 8px,transparent 9px),#505159}
+  #auto[aria-checked=true]::after{background:radial-gradient(circle at 26px 50%,#221606 8px,transparent 9px),var(--gold)}
+  #remaining{font-weight:620; color:var(--ink)}
+  .safety{color:var(--text); font-size:14px; text-align:center; margin-top:4px; text-wrap:balance}
   .safety strong{color:var(--gold); font-weight:590}
   .plan{padding:21px 14px 14px}
   .plan-top{gap:10px}
@@ -45,12 +54,13 @@
   .below a{color:var(--quiet); text-decoration:underline; text-underline-offset:3px}
   .finish a{justify-content:center; flex:none; width:min(208px,100%); min-height:50px; font-size:16px; font-weight:610}
   .finish a:last-child{color:var(--gold); border-radius:14px; background:var(--active); border:1px solid #694c28}
-  #current[hidden]~.safety{display:none}
   @media (min-width:901px) and (max-height:790px){
     .step{min-height:44px; padding-block:5px}
     .plan{padding-block:14px 10px}
-    .exercise{gap:12px}
-    .safety{margin-top:14px}
+    .exercise{gap:8px}
+    .clock{width:86px}
+    #time{font-size:24px}
+    .controls{padding-top:12px}
   }
   @media (max-width:1020px){
     #instruction{font-size:17px}
@@ -61,36 +71,45 @@
   }
   @media (max-width:680px){
     .heading h1{font-size:clamp(20px,5.4vw,27px)}
-    .exercise{gap:12px}
-    #reps{gap:5px; font-size:16px}
-    #reps .icon{width:18px; height:18px}
+    .exercise{gap:8px}
+    .clock{width:74px}
+    #time{font-size:21px}
+    #reps{margin-top:5px; font-size:14px}
+    #reps .icon{width:15px; height:15px}
     #instruction{font-size:16px; margin-bottom:2px}
-    .safety{font-size:13px; margin-top:12px}
+    .timing{font-size:14px}
+    .safety{font-size:13px; margin-top:0}
     .plan{padding:16px 10px 10px}
     .step{padding-inline:7px}
     .notes{grid-template-columns:1fr; margin:18px 4px 8px}
     .below a{display:flex; align-items:center; min-height:44px}
   }
+  @media (max-width:380px){
+    .caption{gap:6px}
+    .clock{width:62px}
+    #time{font-size:18px}
+    #exercise{font-size:clamp(18px,5.45vw,21px)}
+    .timing{font-size:13px}
+    #auto{gap:6px}
+    .controls{padding-top:10px}
+  }
   @media (max-height:500px) and (orientation:landscape){
     .practice{display:flex}
-    .exercise{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px}
-    #diagram{grid-column:2; grid-row:1/4; max-height:195px}
+    .exercise{display:grid; grid-template-columns:1.1fr 1fr; gap:4px 12px}
+    #diagram{grid-column:2; grid-row:1/4; max-height:160px}
     #instruction{grid-column:1; text-align:left; font-size:14px; margin:0; align-self:center}
     .caption{gap:6px}
-    #exercise{font-size:19px; margin:4px 0}
-    #reps{font-size:15px}
-    #reps .icon{display:none}
-    .safety{margin-top:6px}
+    .clock{width:54px}
+    #time{font-size:16px}
+    #exercise{font-size:clamp(16px,2.7vw,19px); margin:3px 0}
+    #reps{font-size:13px; margin:0}
+    .controls{padding-top:5px}
+    .timing{grid-column:2; grid-row:4; font-size:13px}
+    .safety{margin:0; grid-column:1; grid-row:4; font-size:12px; align-self:center}
     .finish{gap:6px}
     .finish>svg{width:42px; height:42px; padding:9px}
     .finish h2{font-size:20px; margin:0}
     .finish a{min-height:44px}
-  }
-  @media (max-width:480px), (max-width:620px) and (max-height:500px) and (orientation:landscape){
-    .caption{display:grid; grid-template-columns:1fr auto; gap:0}
-    .caption>div:first-child{display:contents}
-    #exercise{grid-column:1/-1}
-    #reps{grid-column:2; grid-row:1}
   }
   @media (max-width:480px) and (orientation:portrait){
     #instruction{min-height:4.56em}
@@ -99,6 +118,8 @@
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4.5a1 1 0 0 1 1.55-.9L20 11.1a1 1 0 0 1 0 1.8L6.55 20.4a1 1 0 0 1-1.55-.9Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4.3" height="16" rx="1"/><rect x="14.7" y="4" width="4.3" height="16" rx="1"/></symbol>
   <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5.2a.8.8 0 0 1 1.2-.7l10 6.8a.8.8 0 0 1 0 1.4l-10 6.8a.8.8 0 0 1-1.2-.7Z"/><path d="M20 5v14" stroke-width="2.6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
@@ -114,10 +135,16 @@
       Finger Trainer
     </div>
     <nav class="row" aria-label="Тренажёры">
+      <span aria-current="page">Разминка</span>
       <a href="./index.html">Аппликатуры</a>
       <a href="./barre.html">Баррэ</a>
-      <span aria-current="page">Разминка</span>
     </nav>
+    <button type="button" id="sound" class="row" aria-label="Сигнал смены упражнения" aria-pressed="true">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="soundWaves"/>
+      </svg>
+      Звук
+    </button>
     <button type="button" class="square" id="expand" hidden title="На весь экран" aria-label="На весь экран">
       <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
     </button>
@@ -138,10 +165,17 @@
           <div>
             <div class="eyebrow" id="position"></div>
             <h2 id="exercise"></h2>
+            <div class="row" id="reps">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
+              <span id="amount"></span>
+            </div>
           </div>
-          <div class="row" id="reps">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
-            <span id="amount"></span>
+          <div class="clock" id="clock" role="timer" aria-label="До конца упражнения">
+            <svg viewBox="0 0 110 110" aria-hidden="true">
+              <circle cx="55" cy="55" r="51" stroke="#38393d"/>
+              <circle id="ring" cx="55" cy="55" r="51" pathLength="100" stroke-dasharray="100 100"/>
+            </svg>
+            <span id="time"></span>
           </div>
         </div>
         <svg id="diagram" viewBox="0 0 480 216" aria-hidden="true">
@@ -321,10 +355,16 @@
         <div class="controls row">
           <button type="button" class="skip square" id="previous" title="Предыдущее упражнение" aria-label="Предыдущее упражнение"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
           <button type="button" class="primary row" id="start" aria-keyshortcuts="Space">
-            <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Готово</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Начать</span>
           </button>
           <button type="button" class="skip square" id="next" title="Следующее упражнение" aria-label="Следующее упражнение"><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg></button>
         </div>
+        <div class="timing row between">
+          <button type="button" class="row" id="auto" role="switch" aria-checked="true">Автопереход</button>
+          <span id="total">До конца <span id="remaining"></span></span>
+          <span id="manual" hidden>Вручную</span>
+        </div>
+        <p class="safety">Двигайся плавно, без растяжки. <strong>При боли остановись.</strong></p>
       </div>
       <div class="finish" id="finish" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
@@ -333,7 +373,6 @@
         <a class="primary row" href="./index.html">К аппликатурам</a>
         <a class="row" href="./barre.html">К баррэ</a>
       </div>
-      <p class="safety">Двигайся плавно, без растяжки. <strong>При боли остановись.</strong></p>
       <div class="sr" id="live" role="status" aria-atomic="true"></div>
     </section>
     <aside class="panel plan" aria-labelledby="planTitle">
@@ -355,7 +394,7 @@
     </section>
   </div>
   <div class="row below">
-    <p class="row shortcut"><kbd>Пробел</kbd> Отметить упражнение</p>
+    <p class="row shortcut"><kbd>Пробел</kbd> <span id="shortcut">Старт и пауза</span></p>
     <a href="https://www.bapam.org.uk/dont-cramp-your-style/" target="_blank" rel="noopener noreferrer">По материалам BAPAM · Don’t Cramp Your Style ↗</a>
   </div>
 </main>
@@ -364,38 +403,111 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const exercises = [
-  {name:"Повороты головы", pose:"turn",
+  {name:"Повороты головы", pose:"turn", seconds:30,
    text:"Плавно поверни голову влево, затем вправо. Плечи оставь неподвижными."},
-  {name:"Наклоны головы", pose:"nod",
+  {name:"Наклоны головы", pose:"nod", seconds:30,
    text:"Мягко опусти подбородок к груди. Выпрямись и слегка отклони голову назад."},
-  {name:"Движения плечами", pose:"shrug",
+  {name:"Движения плечами", pose:"shrug", seconds:40,
    text:"Приподними и опусти плечи. Сделай ими круг вперёд, затем назад."},
-  {name:"Круги руками", pose:"arm",
+  {name:"Круги руками", pose:"arm", seconds:30,
    text:"Плавно опиши круг одной рукой, затем другой. Выбери удобный размах."},
-  {name:"Наклоны в стороны", pose:"lean",
+  {name:"Наклоны в стороны", pose:"lean", seconds:40,
    text:"Подними левую руку над головой и наклонись вправо. Выпрямись и смени сторону."},
-  {name:"Сгибание запястий", pose:"bend",
+  {name:"Сгибание запястий", pose:"bend", seconds:30,
    text:"Опусти руки вдоль тела ладонями к бёдрам. Плавно сгибай и разгибай кисти."},
-  {name:"Круги кистями", pose:"circle",
+  {name:"Круги кистями", pose:"circle", seconds:30,
    text:"Согни руки в локтях. Расслабь пальцы и описывай кистями небольшие круги."},
-  {name:"Повороты предплечий", pose:"rotate",
+  {name:"Повороты предплечий", pose:"rotate", seconds:30,
    text:"Прижми локти к бокам без усилия. Поворачивай предплечья ладонями вверх и вниз."},
-  {name:"Сжатие кистей", pose:"fist",
+  {name:"Сжатие кистей", pose:"fist", seconds:20,
    text:"Мягко собери пальцы в кулак, затем раскрой ладонь."},
-  {name:"Разведение пальцев", pose:"spread",
+  {name:"Разведение пальцев", pose:"spread", seconds:20,
    text:"Разведи пальцы в стороны и снова сведи их вместе."}
 ];
 const count = i => i < 5 ? "5 раз" : "10–15 раз";
-const done = new Set();
-let current = 0;
+const durations = exercises.map(exercise=>exercise.seconds*1000);
+const left = durations.slice();
+let current = 0, timer = null, lastTick = 0;
+let automatic = true, sound = true;
+const settingsKey = "finger-trainer:warmup";
+try{
+  const saved = JSON.parse(localStorage.getItem(settingsKey));
+  automatic = saved?.automatic!==false;
+  sound = saved?.sound!==false;
+}catch{}
+function saveSettings(){
+  try{ localStorage.setItem(settingsKey,JSON.stringify({automatic,sound})); }catch{}
+}
+
+// Neither audio nor a screen lock is required for the countdown.
+let audio, wakeLock, lockRequest = 0;
+function enableAudio(){
+  if(!sound) return;
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    audio.resume().catch(()=>{});
+  }catch{}
+}
+function signal(){
+  if(!sound || audio?.state!=="running") return;
+  const tone = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
+  tone.frequency.value = 740;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(.09,now+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.25);
+  tone.connect(gain).connect(audio.destination);
+  tone.start(now);
+  tone.stop(now+.26);
+}
+async function keepAwake(on){
+  const request = ++lockRequest;
+  try{
+    if(!on){
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock?.release();
+    }else if(navigator.wakeLock){
+      const lock = await navigator.wakeLock.request("screen");
+      if(request===lockRequest) wakeLock = lock;
+      else await lock.release();
+    }
+  }catch{}
+}
+
+function formatTime(ms){
+  const seconds = Math.ceil(ms/1000);
+  return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+}
+function paintTime(){
+  // Previewing a completed exercise adds its full replay time to the estimate.
+  const ms = left[current] || durations[current];
+  const total = left.reduce((sum,t,i)=>sum+(i===current ? ms : t),0);
+  const clockText = formatTime(ms), totalText = formatTime(total);
+  if($("time").textContent!==clockText) $("time").textContent = clockText;
+  if($("remaining").textContent!==totalText) $("remaining").textContent = totalText;
+  $("ring").style.strokeDashoffset = 100*(1-ms/durations[current]);
+}
+function paintControls(){
+  const start = $("start");
+  const action = !left[current] ? "Повторить" : left[current]<durations[current] ? "Продолжить" : "Начать";
+  start.querySelector("span").textContent = !automatic ? "Готово" : timer ? "Пауза" : action;
+  start.querySelector("use").setAttribute("href",!automatic ? "#i-check" : timer ? "#i-pause" : "#i-play");
+  start.querySelector("svg").classList.toggle("check",!automatic);
+  $("auto").setAttribute("aria-checked",automatic);
+  $("sound").disabled = !automatic;
+  $("total").hidden = $("clock").hidden = !automatic;
+  $("manual").hidden = automatic;
+  $("shortcut").textContent = automatic ? "Старт и пауза" : "Отметить упражнение";
+  if(automatic) paintTime();
+}
 const buttons = exercises.map((exercise,i)=>{
   const li = document.createElement("li");
   li.innerHTML = '<button type="button" class="step row"><span class="number"></span>'+
-    '<strong>'+exercise.name+'</strong><small>'+count(i)+'</small></button>';
+    '<strong>'+exercise.name+'</strong><small></small></button>';
   $("steps").appendChild(li);
   const button = li.firstElementChild;
   button.onclick = ()=>{
-    show(i);
+    select(i);
     $("start").focus({preventScroll:true});
   };
   return button;
@@ -406,12 +518,13 @@ function show(index){
   const exercise = exercises[index];
   $("current").hidden = !exercise;
   $("finish").hidden = !!exercise;
-  $("doneCount").textContent = "Готово "+done.size+" из "+exercises.length;
+  $("doneCount").textContent = "Готово "+left.filter(t=>t===0).length+" из "+exercises.length;
   buttons.forEach((button,i)=>{
     if(i===index) button.setAttribute("aria-current","step");
     else button.removeAttribute("aria-current");
-    button.classList.toggle("done",done.has(i));
-    button.firstElementChild.innerHTML = done.has(i)
+    button.lastElementChild.textContent = automatic ? formatTime(durations[i]) : count(i);
+    button.classList.toggle("done",left[i]===0);
+    button.firstElementChild.innerHTML = left[i]===0
       ? '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="sr">Выполнено</span>' : i+1;
   });
   if(exercise){
@@ -422,26 +535,97 @@ function show(index){
     $("instruction").textContent = exercise.text;
     $("previous").disabled = index===0;
     $("next").disabled = index===exercises.length-1;
+    paintControls();
     $("live").textContent = [$("position").textContent,exercise.name,count(index),exercise.text].join(". ");
   }else{
     $("live").textContent = "Разминка завершена";
     $("finish").querySelector("a").focus({preventScroll:true});
   }
+}
+function reveal(){
   if($("practice").getBoundingClientRect().top<0) $("practice").scrollIntoView({block:"start"});
 }
-$("start").onclick = ()=>{
-  if($("current").hidden) return;
-  done.add(current);
+function stop(){
+  clearInterval(timer);
+  timer = null;
+  keepAwake(false);
+}
+function advance(){
+  left[current] = 0;
   // Return to skipped exercises before showing the completion screen.
-  const next = exercises.findIndex((_,i)=>i>current && !done.has(i));
-  show(next===-1 ? exercises.findIndex((_,i)=>!done.has(i)) : next);
+  let next = left.findIndex((t,i)=>i>current && t>0);
+  if(next<0) next = left.findIndex(t=>t>0);
+  if(next<0) stop();
+  show(next);
+  if(next<0) reveal();
+}
+function tick(){
+  if(!timer) return;
+  const now = performance.now();
+  let delta = now-lastTick;
+  lastTick = now;
+  // Carry delayed frames into the next exercise so transitions don't add time.
+  const changing = delta>=left[current];
+  while(timer && delta>=left[current]){
+    delta -= left[current];
+    advance();
+  }
+  if(timer){
+    left[current] -= delta;
+    paintTime();
+  }
+  if(changing) signal();
+}
+function pause(){
+  if(!timer) return;
+  tick();
+  stop();
+  if(current>=0) paintControls();
+}
+function select(index){
+  if(timer){
+    tick();
+    if(!timer) return;
+    if(!left[index]) left[index] = durations[index];
+  }
+  show(index);
+  reveal();
+}
+$("start").onclick = ()=>{
+  if(current<0) return;
+  if(!automatic){ advance(); return; }
+  if(timer){ pause(); return; }
+  if(!left[current]) left[current] = durations[current];
+  lastTick = performance.now();
+  timer = setInterval(tick,100);
+  enableAudio();
+  keepAwake(true);
+  show(current);
+  reveal();
 };
-$("previous").onclick = ()=>show(current-1);
-$("next").onclick = ()=>show(current+1);
+$("auto").onclick = ()=>{
+  pause();
+  automatic = !automatic;
+  saveSettings();
+  show(current);
+};
+$("sound").onclick = ()=>{
+  sound = !sound;
+  if(sound && timer) enableAudio();
+  showSound(sound);
+  saveSettings();
+};
+$("previous").onclick = ()=>select(current-1);
+$("next").onclick = ()=>select(current+1);
 $("reset").onclick = ()=>{
-  done.clear();
+  stop();
+  left.splice(0,left.length,...durations);
   show(0);
+  reveal();
 };
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) pause(); });
+window.addEventListener("pagehide",pause);
+showSound(sound);
 show(0);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
